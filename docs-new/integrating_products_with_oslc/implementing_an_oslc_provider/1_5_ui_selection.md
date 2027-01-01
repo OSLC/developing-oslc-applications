@@ -146,7 +146,7 @@ Open `bugzilla.js`. Near the top, explore the `search()` function.
             if (xmlhttp.readyState==4 && xmlhttp.status==200) {
                 // populate results
                 txt = xmlhttp.responseText;
-                resp = eval('(' + txt + ')');
+                resp = JSON.parse(txt);
                 for( var x=0; x<resp.results.length; x++ ) {
                     var item=document.createElement('option');
                     item.text = resp.results[x].title;
@@ -175,7 +175,7 @@ In short, this function does the following:
 2. Creates an AJAX request 
 3. Gets the search query from the value of the `<input id="searchTerms">` element
 4. Sends an AJAX request to `/changeRequests/selector` with a `terms=` parameter. Recall that this type of request to our adapter will run a search in Bugzilla and return the results in a JSON format.
-5. A callback evaluates the search results with the `eval()` method, loops through the results, and adds each result as an `<option>` element to the `#results` element
+5. A callback parses the search results with the `JSON.parse()` method, loops through the results, and adds each result as an `<option>` element to the `#results` element
 6. Reveals a loading message while making the request; hides the message when finished
 
 

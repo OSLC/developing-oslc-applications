@@ -180,7 +180,7 @@ And here is the `handleMessage()` method, which evaluates the returned JSON repr
 
 	function handleMessage(message) {
 	  var json = message.substring(message.indexOf("{"), message.length);
-	  var results = eval("(" + json + ")");
+	  var results = JSON.parse(json);
 	  var linkname = results["oslc:results"][0]["oslc:label"];
 	  var linkurl = results["oslc:results"][0]["rdf:resource"];
 	  addLink(linkname, linkurl);

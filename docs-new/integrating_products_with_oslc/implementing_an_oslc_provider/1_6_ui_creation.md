@@ -180,7 +180,7 @@ Open `bugzilla.js` and explore the `create()` function:
 	  xmlhttp.onreadystatechange = function() {
 		if (xmlhttp.readyState==4 && (xmlhttp.status==201)) {
 		  txt = xmlhttp.responseText;
-		  resp = eval('(' + txt + ')');
+		  resp = JSON.parse(txt);
 		  // Send response to listener
 		  sendResponse(resp.title, resp.resource);
 		}
@@ -259,7 +259,7 @@ Back in `bugzilla.js` the `onreadystatechange` callback evaluates that JSON resp
 	xmlhttp.onreadystatechange = function() {
 	  if (xmlhttp.readyState==4 && (xmlhttp.status==201)) {
 		txt = xmlhttp.responseText;
-		resp = eval('(' + txt + ')');
+		resp = JSON.parse(txt);
 		// Send response to listener
 		sendResponse(resp.title, resp.resource);
 	  }
