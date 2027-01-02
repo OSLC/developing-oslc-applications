@@ -169,7 +169,7 @@ import org.apache.jena.vocabulary.*;
 ```
 
 **Common Package Mappings:**
-```
+```text
 com.hp.hpl.jena.rdf.model    → org.apache.jena.rdf.model
 com.hp.hpl.jena.vocabulary   → org.apache.jena.vocabulary
 com.hp.hpl.jena.query        → org.apache.jena.query

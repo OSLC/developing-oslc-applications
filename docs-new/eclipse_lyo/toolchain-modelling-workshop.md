@@ -79,10 +79,12 @@ Projects layout
 ---------------
 You will be modelling a toolchain that can potentially consist of a number of OSLC adaptors, each of which is itself an Eclipse project. A recommended structure of your projects is the following:
 
-    toolchain-project/
-        toolchain-project-model/
-        adaptor1-project-webapp/
-        adaptor2-project-webapp/
+```text
+toolchain-project/
+    toolchain-project-model/
+    adaptor1-project-webapp/
+    adaptor2-project-webapp/
+```
 
 Where
 

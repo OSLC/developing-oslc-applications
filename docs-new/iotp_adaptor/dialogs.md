@@ -14,7 +14,7 @@ Before going into the details of the selection dialog format, it might be helpfu
 
 The lifecycle scenario of the Lyo Designer generated selection dialog starts with the [IoTPlatformService](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/java/com/ibm/oslc/adaptor/iotp/services/IoTPlatformService.java) class. This class defines all the JAX-RS services that are generated from the adapter interface model. The selection dialog service is implemented using the following generated selector method:
 
-```
+```java
     @OslcDialog
     (
          title = "IotSelectionDialog",
@@ -53,7 +53,7 @@ So generally a server will provide a single selection dialog for each service pr
 
 This selection dialog is implemented in [iotpselectiondialogselector.jsp](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/webapp/com/ibm/oslc/adaptor/iotp/iotpselectiondialogselector.jsp). It uses a simple HTML select element to provide a drop-down selection list of resource types. It then uses the generated search field to search for resources by title, using Java regular expressions for matching.
 
-```
+```html
 Type: <select id="selectType">
   	<option value="device">Device</option>
   	<option value="devicetype">DeviceType</option>
@@ -69,7 +69,7 @@ Type: <select id="selectType">
 ```
 A simple JavaScript script sets the type query parameter and adds it to the selection dialog URL so that it is available to the [CE4IoTConnectorManager](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/java/com/ibm/oslc/adaptor/iotp/CE4IoTConnectorManager.java) RequirementAndChangeRequestAndResourceSelector method.
 
-```
+```jsp
   <script>
   var selectionUri = {}
   $(document).ready(function() {
@@ -85,7 +85,7 @@ A simple JavaScript script sets the type query parameter and adds it to the sele
 ```
 Note that although this type parameter is not declared using an @QueryParam("type") parameter of the method that handles GET on the selection dialog, this parameter is available to CE4IoTConnectorManager:
 
-```
+```java
     public static List<AbstractResource> RequirementAndChangeRequestAndResourceSelector(HttpServletRequest httpServletRequest, final String iotId, String terms)   
     {
         List<AbstractResource> resources = null;
@@ -110,12 +110,12 @@ Note that although this type parameter is not declared using an @QueryParam("typ
 ```
 This second parameter did however require a small change in the generated delegateUI.js file. Since that file does not support protected user code sections, it was necessary to clone that file to delegetedUItyped.js and add the change there:
 
-```
+```javascript
   xmlhttp.open("GET", baseUrl + "&terms=" + encodeURIComponent(terms), true);
 ```
 The terms parameter now follows the type parameter, so it needs to start with & not ?. And [iotpselectiondialogselector.jsp](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/webapp/com/ibm/oslc/adaptor/iotp/iotpselectiondialogselector.jsp) is updated to used delegatedUItyped.js instead of delegatedUI.js.
 
-```
+```jsp
     <script type="text/javascript" src="<%=UriBuilder.fromUri(OSLC4JUtils.getPublicURI()).path("delegatedUItyped.js").build().toString()%>"></script>
 ```
 
@@ -127,7 +127,7 @@ Before going into the details of the creation dialog format, it might be helpful
 
 The lifecycle scenario of the Lyo Designer generated creation dialog, like all OSLC services, also starts with the [IoTPlatformService](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/java/com/ibm/oslc/adaptor/iotp/services/IoTPlatformService.java) class. The creation dialog service is implemented using the following generated creator method:
 
-```
+```java
     @GET
     @Path("creator")
     @Consumes({MediaType.WILDCARD})
@@ -139,7 +139,7 @@ This method simply sets some request attributes and delegates to the [iotpcreati
 
 The user fills in the fields as needed and presses the OK button. This sends a POST message to the resource creation service using the JavaScript create method in [delegatedUI.js](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/webapp/delegatedUI.js). 
 
-```
+```java
     @OslcDialog
     (
          title = "ResourceCreationDialog",
@@ -158,7 +158,7 @@ The user fills in the fields as needed and presses the OK button. This sends a P
 ```
 This method has user code that examines the type query parameter, and use it to call the right creation method in the CE4IoTConnectorManager. This code has to be updated in order to support creation of additional resource types.
 
-```
+```java
             // Start of user code createResourceAndChangeRequestAndRequirement
             // TODO Implement code to create the new resource. This method seems to be expected to handle more than a single type of resources.
             // Get the user selected resource type from the query parameter
@@ -209,7 +209,7 @@ iotp-adaptor also uses a single creation dialog for all resources. Separate crea
 
 The creation dialog is implemented in [iotpcreationdialogcreator.jsp](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/webapp/com/ibm/oslc/adaptor/iotp/iotpcreationdialogcreator.jsp). It uses a simple HTML select element to provide a drop-down selection list of resource types. 
 
-```
+```html
   Type: <select id="selectType">
   	<option value="device">Device</option>
   	<option value="devicetype">DeviceType</option>
@@ -224,7 +224,7 @@ The creation dialog is implemented in [iotpcreationdialogcreator.jsp](https://gi
 ```
 A simple JavaScript script sets the type query parameter and adds it to the creation dialog URL so that it is available to the [CE4IoTConnectorManager](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/java/com/ibm/oslc/adaptor/iotp/CE4IoTConnectorManager.java) RequirementAndChangeRequestAndResourceSelector method.
 
-```
+```jsp
   <script>
   var creatorUri = {}
   $(document).ready(function() {
@@ -248,7 +248,7 @@ This script sets the type query parameter which is use in the IoTPlatformService
 
 Lyo Designer generates a JAX-RS service method for each resource small preview. GET on this URL returns the OSLC Compact resource with the client then uses to get the resource icon, title and small and large preview dialog URLs.
 
-```
+```java
     @GET
     @Path("deviceTypes/{deviceTypeId}")
     @Produces({OslcMediaType.APPLICATION_X_OSLC_COMPACT_XML})
@@ -260,7 +260,7 @@ Clients then do GETs on the individual dialog URLs. The dialogs are dynamic HTML
 
 The actual fields displayed will likely need to be adjusted for style, format, and to remove any fields that should not be shown. This is what was provided for [devicesmallpreview.jsp](https://github.com/OSLC/iotp-adaptor/blob/master/iotp-adaptor/src/main/webapp/com/ibm/oslc/adaptor/iotp/devicesmallpreview.jsp):
 
-```
+```jsp
 <%
   Device aDevice = (Device) request.getAttribute("aDevice");
   JsonObject deviceData = aDevice.getDeviceData(request);

@@ -32,47 +32,49 @@ With the adapter running, navigate to the following URL in a browser: <http://lo
 
 In a browser, you'll be forwarded to the HTML page in Bugzilla for the bug. That's nice for us, but not so useful for a program that must parse the data. How can we request an RDF/XML representation of a bug?
 
-OSLC providers are required to provide an RDF/XML representation of resources; however, the normal rules of HTTP and Content Negotiation apply. **If you want RDF/XML then you should ask for it.** Specifically, use `Accept` headers. We recommend [Postman](https://www.postman.com/downloads/) or [Insomnia](https://insomnia.rest/) as a REST client.
+OSLC providers are required to provide an RDF/XML representation of resources; however, the normal rules of HTTP and Content Negotiation apply. **If you want RDF/XML then you should ask for it.** Specifically, use `Accept` headers. We recommend [Yaak](https://yaak.app) as a REST client.
 
 If you send the same request with an `Accept` header with the content `application/rdf+xml`, you should receive RDF/XML back from the adapter.
 
-You can explore this further using Postman, Insomnia, or another REST client, as well as the Bugzilla adapter [where we implemented OSLC representations of Bugzilla bugs](../implementing_an_oslc_provider/1_3_intro_to_oslc4j.md).
+You can explore this further using Yaak or another REST client, as well as the Bugzilla adapter [where we implemented OSLC representations of Bugzilla bugs](../implementing_an_oslc_provider/1_3_intro_to_oslc4j.md).
 
 Here's a sample Bugzilla bug represented as an RDF/XML BugzillaChangeRequest resource:
 
-    <?xml version="1.0" encoding="UTF-8"?>
-    <rdf:RDF
-      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-      xmlns:oslc_data="http://open-services.net/ns/servicemanagement/1.0/"
-      xmlns:oslc_rm="http://open-services.net/ns/rm#"
-      xmlns:oslc="http://open-services.net/ns/core#"
-      xmlns:bugz="http://www.bugzilla.org/rdf#"
-      xmlns:oslc_scm="http://open-services.net/ns/scm#"
-      xmlns:foaf="http://xmlns.com/foaf/0.1/"
-      xmlns:oslc_qm="http://open-services.net/ns/qm#"
-      xmlns:dcterms="http://purl.org/dc/terms/"
-      xmlns:oslc_cm="http://open-services.net/ns/cm#"
-      xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" > 
-      <rdf:Description rdf:about="http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/17">
-      <dcterms:contributor rdf:resource="http://localhost:8080/OSLC4JBugzilla/person?mbox=tara%40bluemartini.com"/>
-      <bugz:operatingSystem>Windows NT</bugz:operatingSystem>
-      <rdf:type rdf:resource="http://open-services.net/ns/cm#ChangeRequest"/>
-      <oslc_cm:status>RESOLVED</oslc_cm:status>
-      <oslc:serviceProvider rdf:resource="http://localhost:8080/OSLC4JBugzilla/services/serviceProviders/1"/>
-      <bugz:platform>PC</bugz:platform>
-      <bugz:version>1.0</bugz:version>
-      <dcterms:created>2000-06-29T22:07:00.000-04:00</dcterms:created>
-      <dcterms:title rdf:datatype="http://www.w3.org/1999/02/22-rdf-syntax-ns#XMLLiteral">Albright Overseas</dcterms:title>
-      <bugz:component>PoliticalBackStabbing</bugz:component>
-      <oslc_cm:severity>Unclassified</oslc_cm:severity>
-      <dcterms:modified>2009-11-14T14:36:54.000-05:00</dcterms:modified>
-      <bugz:priority>P4</bugz:priority>
-      <dcterms:identifier>17</dcterms:identifier>
-      </rdf:Description>
-      <rdf:Description rdf:about="http://localhost:8080/OSLC4JBugzilla/person?mbox=tara%40bluemartini.com">
-      <rdf:type rdf:resource="http://xmlns.com/foaf/0.1/Person"/>
-      </rdf:Description>
-    </rdf:RDF>
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:oslc_data="http://open-services.net/ns/servicemanagement/1.0/"
+  xmlns:oslc_rm="http://open-services.net/ns/rm#"
+  xmlns:oslc="http://open-services.net/ns/core#"
+  xmlns:bugz="http://www.bugzilla.org/rdf#"
+  xmlns:oslc_scm="http://open-services.net/ns/scm#"
+  xmlns:foaf="http://xmlns.com/foaf/0.1/"
+  xmlns:oslc_qm="http://open-services.net/ns/qm#"
+  xmlns:dcterms="http://purl.org/dc/terms/"
+  xmlns:oslc_cm="http://open-services.net/ns/cm#"
+  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" > 
+  <rdf:Description rdf:about="http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/17">
+  <dcterms:contributor rdf:resource="http://localhost:8080/OSLC4JBugzilla/person?mbox=tara%40bluemartini.com"/>
+  <bugz:operatingSystem>Windows NT</bugz:operatingSystem>
+  <rdf:type rdf:resource="http://open-services.net/ns/cm#ChangeRequest"/>
+  <oslc_cm:status>RESOLVED</oslc_cm:status>
+  <oslc:serviceProvider rdf:resource="http://localhost:8080/OSLC4JBugzilla/services/serviceProviders/1"/>
+  <bugz:platform>PC</bugz:platform>
+  <bugz:version>1.0</bugz:version>
+  <dcterms:created>2000-06-29T22:07:00.000-04:00</dcterms:created>
+  <dcterms:title rdf:datatype="http://www.w3.org/1999/02/22-rdf-syntax-ns#XMLLiteral">Albright Overseas</dcterms:title>
+  <bugz:component>PoliticalBackStabbing</bugz:component>
+  <oslc_cm:severity>Unclassified</oslc_cm:severity>
+  <dcterms:modified>2009-11-14T14:36:54.000-05:00</dcterms:modified>
+  <bugz:priority>P4</bugz:priority>
+  <dcterms:identifier>17</dcterms:identifier>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://localhost:8080/OSLC4JBugzilla/person?mbox=tara%40bluemartini.com">
+  <rdf:type rdf:resource="http://xmlns.com/foaf/0.1/Person"/>
+  </rdf:Description>
+</rdf:RDF>
+```
 
 Note the variety of namespace definitions near the top of the document that define short prefix names for properties (e.g., `dcterms`).
 
@@ -127,36 +129,38 @@ Let's attempt to GET an OSLC Change Request via HTTP, but this time we will do i
 
 Note that the following is not a complete Java class:
 
-    import java.net.HttpURLConnection; // (1)
-    import java.net.URL;
-    import org.apache.jena.rdf.model.Model;
-    import org.apache.jena.rdf.model.ModelFactory;
-    import org.apache.jena.rdf.model.Property;
-    import org.apache.jena.rdf.model.Resource;
-    import org.apache.jena.rdf.model.Statement;
+```java
+import java.net.HttpURLConnection; // (1)
+import java.net.URL;
+import org.apache.jena.rdf.model.Model;
+import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.Property;
+import org.apache.jena.rdf.model.Resource;
+import org.apache.jena.rdf.model.Statement;
 
-    // class declaration and other things omitted
+// class declaration and other things omitted
 
-    String resourceURI = "http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/1";
-    URL url = new URL(resourceURI);  // (2)
-    HttpURLConnection conn = (HttpURLConnection)url.openConnection();
-    conn.setRequestProperty("Accept", "application/rdf+xml");  // (3)
-          
-    Model model = ModelFactory.createDefaultModel();                
-    model.read(conn.getInputStream(), resourceURI); // (4)
+String resourceURI = "http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/1";
+URL url = new URL(resourceURI);  // (2)
+HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+conn.setRequestProperty("Accept", "application/rdf+xml");  // (3)
 
-    Resource resource = model.getResource(resourceURI); // (5)
+Model model = ModelFactory.createDefaultModel();                
+model.read(conn.getInputStream(), resourceURI); // (4)
 
-    // (6)
-    Property fixedProp = model.getProperty("http://open-services.net/ns/cm#fixed");
+Resource resource = model.getResource(resourceURI); // (5)
 
-    Statement fixed = model.getProperty(resource, fixedProp); // (7)
-    System.err.println("Fixed = " + fixed.getString()); // (8)
+// (6)
+Property fixedProp = model.getProperty("http://open-services.net/ns/cm#fixed");
 
-    // (9)
-    Property modifiedProp = model.getProperty("http://purl.org/dc/terms/modified");
-    Statement modified = model.getProperty(resource, modifiedProp);
-    System.err.println("Modified = " + modified.getString());
+Statement fixed = model.getProperty(resource, fixedProp); // (7)
+System.err.println("Fixed = " + fixed.getString()); // (8)
+
+// (9)
+Property modifiedProp = model.getProperty("http://purl.org/dc/terms/modified");
+Statement modified = model.getProperty(resource, modifiedProp);
+System.err.println("Modified = " + modified.getString());
+```
 
 Here's what it does:
 

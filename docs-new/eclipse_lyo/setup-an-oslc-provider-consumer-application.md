@@ -453,13 +453,17 @@ Before accessing the [Swagger UI](https://swagger.io/swagger-ui/) interactive co
 
 The generated interactive API console can be accessed via:
 
-    http://localhost:8080/adaptor-sample/swagger-ui/
+```text
+http://localhost:8080/adaptor-sample/swagger-ui/
+```
 
 ### Access OpenAPI specification document (yaml file)
 
 You can also access the OpenAPI specification document (yaml file) at:
 
-    http://localhost:8080/adaptor-sample/services/openapi.yaml
+```text
+http://localhost:8080/adaptor-sample/services/openapi.yaml
+```
 
 You can copy the yaml file to a [Swagger Editor](https://editor.swagger.io), to view the API documentation, as well as generate client/Server SDK code for a number of languages and platforms.
 

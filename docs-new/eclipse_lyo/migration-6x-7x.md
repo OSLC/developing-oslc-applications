@@ -189,7 +189,7 @@ ResponseInfo responseInfo = result.getResponseInfo();
 **Solution:** Remove the `oslc4j-json4j-provider` dependency. Use the default Jena provider instead.
 
 #### Issue: JSON Serialization Changes
-```
+```text
 Different JSON output format after migration
 ```
 **Solution:** The Jena provider produces JSON-LD. If you need different JSON format, implement a custom provider or use transformation.

@@ -210,7 +210,7 @@ For example, here's the dialog RDNG uses to create an implementedBy link from a 
 
 An easy way to solve this is to provide only a single creation dialog, and add an HTML select element to select the kind of resource to create in the iotp-adaptor creation dialog itself.
 
-```
+```html
   <body style="padding: 10px;">
   Type: <select id="selectType">
   	<option value="device">Device</option>

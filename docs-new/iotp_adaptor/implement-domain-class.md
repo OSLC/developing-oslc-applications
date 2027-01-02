@@ -23,7 +23,7 @@ See class IotDeviceType for a typical implementation.
 
 Update the resource’s toString(boolean) method to return getTitle(). This provides a useful representation of the resource in various lists in a selection dialog, etc.
 
-```
+```java
         // Start of user code toString_finalize
         if (getTitle() != null) result = getTitle();
         // End of user code
@@ -44,7 +44,7 @@ This method is typically called when an OSLC application requests a creation dia
 
 Heres' a typical implementation:
 
-```
+```java
         // Start of user code createDeviceType
                 try {
                         IotpServiceProviderInfo info = IoTAPIImplementation.getIotpServiceProviderInfo(httpServletRequest, iotId);
@@ -79,7 +79,7 @@ Implement the CE4IoTConnectorManager.get<resource>() method to get a resource wi
 
 Here's a typical implementation:
 
-```
+```java
         // Start of user code getDeviceType
                 try {
                         if (deviceTypeId == null) {
@@ -113,7 +113,7 @@ Implement the CE4IoTConnectorManager.query<resource>s() method to return all the
 
 Here's a typical implementation:
 
-```
+```java
         // Start of user code queryDeviceTypes
                 try {
                         IotpServiceProviderInfo info = IoTAPIImplementation.getIotpServiceProviderInfo(httpServletRequest, iotId);
@@ -149,7 +149,7 @@ Implement the CE4IoTConnectorManager.update<resource>() method to update a resou
 
 Here's a typical implementation:
 
-```
+```java
         // Start of user code updateDeviceType
                 try {
                         // RQM attempts to set the backlink without a properly constructed resource, ignore this since we can't store any links
@@ -181,7 +181,7 @@ Implement the CE4IoTConnectorManager.delete{resource}() method to delete a resou
 
 Here's a typical implementation:
 
-```
+```java
         // Start of user code deleteDeviceType
                 try {
                         IotpServiceProviderInfo info = IoTAPIImplementation.getIotpServiceProviderInfo(httpServletRequest, iotId);
@@ -201,7 +201,7 @@ Implement the CE4IoTConnectorManager.DeviceTypeAndRuleAndThingTypeSelector() met
 
 The initial implementation to include the IoT Platform DeviceType resources is:
 
-```
+```java
         // Start of user code DeviceTypeAndRuleAndThingTypeSelector
         // TODO: edit this method to have only top-level resources when the selection dialog navigator is implemented 
         // These resources are displayed in the IoT Platform tree view browser in the selection dialog
@@ -226,7 +226,7 @@ A resources.addAll line needs to be added for each new IoT Platform Domain resou
 
 Here's the implementation for the NodREDAppSelector() method that returns the Bluemix resources that should be include in the selection dialog:
 
-```
+```java
         // Start of user code NodeREDAppSelector
         List<NodeREDApp> apps = queryNodeREDApps(httpServletRequest, bmxId, terms, 1, 1000);
         resources = new ArrayList<NodeREDApp>(apps.size());
@@ -241,7 +241,7 @@ Implement the CE4IoTConnectorManager.getETagFrom{resource}() method to identify 
 
 Here's a typical implementation:
 
-```
+```java
         // Start of user code getETagFromIotDeviceType
         // TODO Implement code to return an ETag for a particular resource
         // End of user code
@@ -258,7 +258,7 @@ The creation dialogs are in src/main/webapp/creators/<resource>.jsp. Any paramet
 
 In the IoTPlatformService and BluemixServices classes, in each `get{resource}asHtml()` method, add this code in the _setAttributes user code area:
 
-```
+```java
             // Start of user code getDeviceTypeAsHtml_setAttributes
             // Redirect to the Watson IoT Platform dashboard as best you can for the resource
             try {

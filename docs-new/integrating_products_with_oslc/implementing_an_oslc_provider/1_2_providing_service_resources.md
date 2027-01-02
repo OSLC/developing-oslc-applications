@@ -36,19 +36,21 @@ With OSLC, there's rarely any need to form URLs. Clients should not be construct
 
 On the OSLC4J Bugzilla application, all REST services are handled by a Bugzilla Application JAX-RS servlet, which is mapped to the URL pattern `/services/*` in `OSLC4JBugzilla/src/main/webapp/WEB-INF/web.xml`:
 
-    <servlet>
-      <servlet-name>JAX-RS Servlet</servlet-name>
-      <servlet-class>org.apache.wink.server.internal.servlet.RestServlet</servlet-class>   
-      <init-param>
-        <param-name>javax.ws.rs.Application</param-name>
-        <param-value>org.eclipse.lyo.oslc4j.bugzilla.services.BugzillaApplication</param-value>
-      </init-param>
-      <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-      <servlet-name>JAX-RS Servlet</servlet-name>
-      <url-pattern>/services/*</url-pattern>
-    </servlet-mapping>
+```xml
+<servlet>
+  <servlet-name>JAX-RS Servlet</servlet-name>
+  <servlet-class>org.apache.wink.server.internal.servlet.RestServlet</servlet-class>   
+  <init-param>
+    <param-name>javax.ws.rs.Application</param-name>
+    <param-value>org.eclipse.lyo.oslc4j.bugzilla.services.BugzillaApplication</param-value>
+  </init-param>
+  <load-on-startup>1</load-on-startup>
+</servlet>
+<servlet-mapping>
+  <servlet-name>JAX-RS Servlet</servlet-name>
+  <url-pattern>/services/*</url-pattern>
+</servlet-mapping>
+```
 
 ## Providing a Service Provider Catalog
 
@@ -60,11 +62,13 @@ The Service Provider Catalog is defined in **ServiceProviderCatalogService** (in
 
 In the file `ServiceProviderCatalogService.java` (in the **org.eclipse.lyo.oslc4j.bugzilla.services** package), view the JAX-RS annotation which defines the class that will run at `http://localhost:8080/OSLC4JBugzilla/services/catalog/`:
 
-	@Path("catalog")
-	public class ServiceProviderCatalogService
-	{
-		[ServiceProviderCatalog code]
-	}
+```java
+@Path("catalog")
+public class ServiceProviderCatalogService
+{
+    [ServiceProviderCatalog code]
+}
+```
 
 That class has a variety of methods that will return a Service Provider Catalog in a variety of formats. More on those later on.
 
@@ -74,34 +78,40 @@ To build our catalog, we register the Bugzilla product IDs with the **ServicePro
 
 First, we create a connection to Bugzilla:
 
-    BugzillaConnector bc = BugzillaManager.getBugzillaConnector(httpServletRequest);
+```java
+BugzillaConnector bc = BugzillaManager.getBugzillaConnector(httpServletRequest);
+```
 
 If there's a valid connection, we fetch a list of Bugzilla products:
 
-    GetAccessibleProducts getProductIds = new GetAccessibleProducts();
-    bc.executeMethod(getProductIds);
-    Integer[] productIds = getProductIds.getIds();
-    
-    String basePath = BugzillaManager.getBugzServiceBase();
+```java
+GetAccessibleProducts getProductIds = new GetAccessibleProducts();
+bc.executeMethod(getProductIds);
+Integer[] productIds = getProductIds.getIds();
+
+String basePath = BugzillaManager.getBugzServiceBase();
+```
     
 Then for each Bugzilla product, we register an OSLC Service Provider:
 
-	for (Integer p : productIds) {
-		String productId = Integer.toString(p);
-		
-		if (! serviceProviders.containsKey(productId)) {
-					
-			GetProduct getProductMethod = new GetProduct(p);
-			bc.executeMethod(getProductMethod);
-			String product = getProductMethod.getProduct().getName();
-		
-		
-			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("productId",productId);
-			final ServiceProvider bugzillaServiceProvider = BugzillaServiceProviderFactory.createServiceProvider(basePath, product, parameterMap);
-			registerServiceProvider(basePath,bugzillaServiceProvider,productId);
-		}
-	}
+```java
+for (Integer p : productIds) {
+    String productId = Integer.toString(p);
+
+    if (! serviceProviders.containsKey(productId)) {
+
+        GetProduct getProductMethod = new GetProduct(p);
+        bc.executeMethod(getProductMethod);
+        String product = getProductMethod.getProduct().getName();
+
+
+        Map<String, Object> parameterMap = new HashMap<String, Object>();
+        parameterMap.put("productId",productId);
+        final ServiceProvider bugzillaServiceProvider = BugzillaServiceProviderFactory.createServiceProvider(basePath, product, parameterMap);
+        registerServiceProvider(basePath,bugzillaServiceProvider,productId);
+    }
+}
+```
 
 (Of particular note is the `parameterMap` HashMap, which will be used to add the Bugzilla productId to the URLs of our services in the **BugzillaChangeRequestService** class. More on that later.)
 
@@ -109,34 +119,40 @@ Then for each Bugzilla product, we register an OSLC Service Provider:
 
 Back in the file `ServiceProviderCatalogService.java` (in the **org.eclipse.lyo.oslc4j.bugzilla.services** package), view the **getHtmlServiceProvider()** method, which forwards the `catalog` object to a JSP template to produce the HTML:
 
-	if (catalog !=null )
-	{
-		httpServletRequest.setAttribute("bugzillaUri", BugzillaManager.getBugzillaUri());
-		httpServletRequest.setAttribute("catalog",catalog);
-	
-		RequestDispatcher rd = httpServletRequest.getRequestDispatcher("/cm/serviceprovidercatalog_html.jsp");
-		try {
-			rd.forward(httpServletRequest, httpServletResponse);
-		} catch (Exception e) {				
-			e.printStackTrace();
-			throw new WebApplicationException(e);
-		} 
-	}
+```java
+if (catalog !=null )
+{
+    httpServletRequest.setAttribute("bugzillaUri", BugzillaManager.getBugzillaUri());
+    httpServletRequest.setAttribute("catalog",catalog);
+
+    RequestDispatcher rd = httpServletRequest.getRequestDispatcher("/cm/serviceprovidercatalog_html.jsp");
+    try {
+        rd.forward(httpServletRequest, httpServletResponse);
+    } catch (Exception e) {             
+        e.printStackTrace();
+        throw new WebApplicationException(e);
+    } 
+}
+```
 
 Next, view the file `src/main/webapp/cm/serviceprovidercatalog_html.jsp`, which is the JSP template for displaying the catalog in HTML. It's a pretty typical HTML page and it reuses stylesheets from the Bugzilla application. 
 
 Of particular note are the dynamic segments. First, near the top of the file, the catalog variable is set from the passed catalog attribute:
 
-	String bugzillaUri = (String) request.getAttribute("bugzillaUri");
-	ServiceProviderCatalog catalog = (ServiceProviderCatalog)request.getAttribute("catalog");
+```java
+String bugzillaUri = (String) request.getAttribute("bugzillaUri");
+ServiceProviderCatalog catalog = (ServiceProviderCatalog)request.getAttribute("catalog");
+```
 
 And near the bottom of the file, we loop through the service providers in the catalog and output a heading with the name of the product (**getTitle()**) and a link (__getAbout()__):
 
-	<% for (ServiceProvider s : catalog.getServiceProviders()) { %>
-	<h3>Service Provider for Product <%= s.getTitle() %></h3>
-	<p><a href="<%= s.getAbout() %>">
-			<%= s.getAbout() %></a></p>
-	<% } %>
+```jsp
+<% for (ServiceProvider s : catalog.getServiceProviders()) { %>
+<h3>Service Provider for Product <%= s.getTitle() %></h3>
+<p><a href="<%= s.getAbout() %>">
+        <%= s.getAbout() %></a></p>
+<% } %>
+```
 
 If you're running the example applications, you can see this in action at <http://localhost:8080/OSLC4JBugzilla/services/catalog/singleton>.
 
@@ -148,39 +164,43 @@ Next, we'll display the details for each product as an OSLC Service Provider in 
 
 Similar to the Service Provider Catalog, the __ServiceProviderService__ class in the **org.eclipse.lyo.oslc4j.bugzilla.services** package defines the URL structure:
 
-    @Path("serviceProviders")
-	public class ServiceProviderService
-	{
-	  [ServiceProviderClass code]
-	}
+```java
+@Path("serviceProviders")
+public class ServiceProviderService
+{
+  [ServiceProviderClass code]
+}
+```
 
 The class **ServiceProviderService** has several methods that fetch the appropriate data and present it in a variety of formats. For the moment, we'll explore the **getHtmlServiceProvider()** method:
 
-	@GET
-	@Path("{serviceProviderId}")
-	@Produces(MediaType.TEXT_HTML)
-	public void getHtmlServiceProvider(@PathParam("serviceProviderId") final String serviceProviderId)
-	{
-		ServiceProvider serviceProvider = ServiceProviderCatalogSingleton.getServiceProvider(httpServletRequest, serviceProviderId);
-		
-		Service [] services = serviceProvider.getServices();
-		
-		if (services !=null && services.length > 0)
-		{
-			//Bugzilla adapter should only have one Service per ServiceProvider
-			httpServletRequest.setAttribute("bugzillaUri", BugzillaManager.getBugzillaUri());
-			httpServletRequest.setAttribute("service", services[0]);
-			httpServletRequest.setAttribute("serviceProvider", serviceProvider);
-	
-			RequestDispatcher rd = httpServletRequest.getRequestDispatcher("/cm/serviceprovider_html.jsp");
-			try {
-				rd.forward(httpServletRequest, httpServletResponse);
-			} catch (Exception e) {				
-				e.printStackTrace();
-				throw new WebApplicationException(e);
-			} 
-		}
-	}
+```java
+@GET
+@Path("{serviceProviderId}")
+@Produces(MediaType.TEXT_HTML)
+public void getHtmlServiceProvider(@PathParam("serviceProviderId") final String serviceProviderId)
+{
+    ServiceProvider serviceProvider = ServiceProviderCatalogSingleton.getServiceProvider(httpServletRequest, serviceProviderId);
+
+    Service [] services = serviceProvider.getServices();
+
+    if (services !=null && services.length > 0)
+    {
+        //Bugzilla adapter should only have one Service per ServiceProvider
+        httpServletRequest.setAttribute("bugzillaUri", BugzillaManager.getBugzillaUri());
+        httpServletRequest.setAttribute("service", services[0]);
+        httpServletRequest.setAttribute("serviceProvider", serviceProvider);
+
+        RequestDispatcher rd = httpServletRequest.getRequestDispatcher("/cm/serviceprovider_html.jsp");
+        try {
+            rd.forward(httpServletRequest, httpServletResponse);
+        } catch (Exception e) {             
+            e.printStackTrace();
+            throw new WebApplicationException(e);
+        } 
+    }
+}
+```
 
 Like the Service Provider Catalog class, we retrieve information from Bugzilla; however, here we only retrieve information about a single Product (from the URL /serviceProviders/{ProductId}). We then dispatch `serviceprovider_html.jsp` to display information about it in HTML.
 
@@ -188,51 +208,55 @@ Like the Service Provider Catalog class, we retrieve information from Bugzilla; 
 
 In `src/main/webapp/cm/serviceprovider_html.jsp`, view near the top of the file where we assemble all the URLs for OSLC services (which we'll cover later) such as query capability, delegated dialogs, and resource shapes:
 
-	<%
-	String bugzillaUri = (String) request.getAttribute("bugzillaUri");
-	Service service = (Service)request.getAttribute("service");
-	ServiceProvider serviceProvider = (ServiceProvider)request.getAttribute("serviceProvider");
-	
-	//OSLC Dialogs
-	Dialog [] selectionDialogs = service.getSelectionDialogs();
-	String selectionDialog = selectionDialogs[0].getDialog().toString();
-	Dialog [] creationDialogs = service.getCreationDialogs();
-	String creationDialog = creationDialogs[0].getDialog().toString();
-	
-	//OSLC CreationFactory and shape
-	CreationFactory [] creationFactories = service.getCreationFactories();
-	String creationFactory = creationFactories[0].getCreation().toString();
-	URI[] creationShapes = creationFactories[0].getResourceShapes();
-	String creationShape = creationShapes[0].toString();
-	
-	//OSLC QueryCapability and shape
-	QueryCapability [] queryCapabilities= service.getQueryCapabilities();
-	String queryCapability = queryCapabilities[0].getQueryBase().toString();
-	String queryShape = queryCapabilities[0].getResourceShape().toString();	
+```jsp
+<%
+String bugzillaUri = (String) request.getAttribute("bugzillaUri");
+Service service = (Service)request.getAttribute("service");
+ServiceProvider serviceProvider = (ServiceProvider)request.getAttribute("serviceProvider");
 
-	%>
+//OSLC Dialogs
+Dialog [] selectionDialogs = service.getSelectionDialogs();
+String selectionDialog = selectionDialogs[0].getDialog().toString();
+Dialog [] creationDialogs = service.getCreationDialogs();
+String creationDialog = creationDialogs[0].getDialog().toString();
+
+//OSLC CreationFactory and shape
+CreationFactory [] creationFactories = service.getCreationFactories();
+String creationFactory = creationFactories[0].getCreation().toString();
+URI[] creationShapes = creationFactories[0].getResourceShapes();
+String creationShape = creationShapes[0].toString();
+
+//OSLC QueryCapability and shape
+QueryCapability [] queryCapabilities= service.getQueryCapabilities();
+String queryCapability = queryCapabilities[0].getQueryBase().toString();
+String queryShape = queryCapabilities[0].getResourceShape().toString(); 
+
+%>
+```
 
 And towards the bottom, you'll find the HTML where we display those URLs:
 
-	<h2>OSLC-CM Resource Selector Dialog</h2>
-	<p><a href="<%= selectionDialog %>">
-				<%= selectionDialog %></a></p>
-	
-	<h2>OSLC-CM Resource Creator Dialog</h2>
-	<p><a href="<%= creationDialog %>">
-				<%= creationDialog %></a></p>
-	
-	<h2>OSLC-CM Resource Creation Factory and Resource Shape</h2>
-	<p><a href="<%= creationFactory %>">
-				<%= creationFactory %></a></p>
-	<p><a href="<%= creationShape %>">
-				<%= creationShape %></a></p>
-	
-	<h2>OSLC-CM Resource Query Capability and Resource Shape</h2>
-	<p><a href="<%= queryCapability %>">
-				<%= queryCapability %></a></p>
-	<p><a href="<%= queryShape %>">
-				<%= queryShape %></a></p>
+```jsp
+<h2>OSLC-CM Resource Selector Dialog</h2>
+<p><a href="<%= selectionDialog %>">
+        <%= selectionDialog %></a></p>
+
+<h2>OSLC-CM Resource Creator Dialog</h2>
+<p><a href="<%= creationDialog %>">
+        <%= creationDialog %></a></p>
+
+<h2>OSLC-CM Resource Creation Factory and Resource Shape</h2>
+<p><a href="<%= creationFactory %>">
+        <%= creationFactory %></a></p>
+<p><a href="<%= creationShape %>">
+        <%= creationShape %></a></p>
+
+<h2>OSLC-CM Resource Query Capability and Resource Shape</h2>
+<p><a href="<%= queryCapability %>">
+        <%= queryCapability %></a></p>
+<p><a href="<%= queryShape %>">
+        <%= queryShape %></a></p>
+```
 
 
 ### Browsing the Service Provider Catalog and Service Providers
@@ -256,41 +280,43 @@ One way you could create RDF+XML or JSON representations of these OSLC resources
 
 Your JSP template for RDF+XML for the ServiceProvider might look similar to this:
 
-	<?xml version="1.0" encoding="UTF-8"?>
-	<%@ page contentType="application/rdf+xml" language="java"%>
-	<%@ page import="java.net.URI" %>
-	<%@ page import="jbugz.base.Product" %>  
-	<%
-	// Load up the data sent in with the JSP template
-	String bugzillaUri = (String) request.getAttribute("bugzillaUri");
-	Service service = (Service)request.getAttribute("service");
-	ServiceProvider serviceProvider = (ServiceProvider)request.getAttribute("serviceProvider");
-	
-	// Build the OSLC dialogs here
-	// ...
-	
-	%>
-	<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-			xmlns:dcterms="http://purl.org/dc/terms/"
-			xmlns:oslc="http://open-services.net/ns/core#">
-	
-	<oslc:ServiceProvider
-		rdf:about="<%= serviceProvider.getAbout() %>">
-	<dcterms:title>OSLC-CM Adapter/Bugzilla Service Provider: 
-	Product <%= serviceProvider.getTitle() + "(" + serviceProvider.getIdentifier() + ")" %></dcterms:title>
-	<dcterms:description>
-	Enables navigation to OSLC-CM Resource Creator and Selector Dialogs
-	</dcterms:description>
-	
-	<oslc:service>
-		<oslc:Service>        
-			<oslc:domain rdf:resource="http://open-services.net/ns/cm#" />
-			<!-- URLs to your OSLC services (dialogs, etc.) will go here -->
-		</oslc:Service>
-	</oslc:service>
-	
-	</oslc:ServiceProvider>
-	</rdf:RDF>
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+<%@ page contentType="application/rdf+xml" language="java"%>
+<%@ page import="java.net.URI" %>
+<%@ page import="jbugz.base.Product" %>  
+<%
+// Load up the data sent in with the JSP template
+String bugzillaUri = (String) request.getAttribute("bugzillaUri");
+Service service = (Service)request.getAttribute("service");
+ServiceProvider serviceProvider = (ServiceProvider)request.getAttribute("serviceProvider");
+
+// Build the OSLC dialogs here
+// ...
+
+%>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        xmlns:dcterms="http://purl.org/dc/terms/"
+        xmlns:oslc="http://open-services.net/ns/core#">
+
+<oslc:ServiceProvider
+    rdf:about="<%= serviceProvider.getAbout() %>">
+<dcterms:title>OSLC-CM Adapter/Bugzilla Service Provider: 
+Product <%= serviceProvider.getTitle() + "(" + serviceProvider.getIdentifier() + ")" %></dcterms:title>
+<dcterms:description>
+Enables navigation to OSLC-CM Resource Creator and Selector Dialogs
+</dcterms:description>
+
+<oslc:service>
+    <oslc:Service>        
+        <oslc:domain rdf:resource="http://open-services.net/ns/cm#" />
+        <!-- URLs to your OSLC services (dialogs, etc.) will go here -->
+    </oslc:Service>
+</oslc:service>
+
+</oslc:ServiceProvider>
+</rdf:RDF>
+```
 
 Although using another JSP template gives you complete control over the output, you have a higher risk of creating improperly formatted output. There are other options:
 
@@ -303,14 +329,16 @@ Use whatever you're most comfortable with. However, with Eclipse Lyo there's an 
 
 Open the `ServiceProviderService.java` class in the **org.eclipse.lyo.oslc4j.bugzilla.services** package and check out the **getServiceProvider** method:
 
-	@GET
-	@Path("{serviceProviderId}")
-	@Produces({OslcMediaType.APPLICATION_RDF_XML, OslcMediaType.APPLICATION_XML, OslcMediaType.APPLICATION_JSON})
-	public ServiceProvider getServiceProvider(@PathParam("serviceProviderId") final String serviceProviderId)
-	{
-		httpServletResponse.addHeader("Oslc-Core-Version","2.0");
-		return ServiceProviderCatalogSingleton.getServiceProvider(httpServletRequest, serviceProviderId);
-	}
+```java
+@GET
+@Path("{serviceProviderId}")
+@Produces({OslcMediaType.APPLICATION_RDF_XML, OslcMediaType.APPLICATION_XML, OslcMediaType.APPLICATION_JSON})
+public ServiceProvider getServiceProvider(@PathParam("serviceProviderId") final String serviceProviderId)
+{
+    httpServletResponse.addHeader("Oslc-Core-Version","2.0");
+    return ServiceProviderCatalogSingleton.getServiceProvider(httpServletRequest, serviceProviderId);
+}
+```
 
 That's it for outputting Service Providers in a XML, RDF+XML, and JSON! You'll find similar code for the Service Provider Catalog in the `ServiceProviderCatalogService.java` file.
 
@@ -320,18 +348,20 @@ What's happening is the OSLC4J toolkit includes JAX-RS message body writers that
 
 Let's try it out!
 
-1. Download [Postman](https://www.postman.com/downloads/) or [Insomnia](https://insomnia.rest/).
+1. Download [Yaak](https://yaak.app).
 2. For the __URL__ field, type the URL for the Service Provider Catalog: 
 
-        http://localhost:8080/OSLC4JBugzilla/services/catalog/singleton
+    ```text
+    http://localhost:8080/OSLC4JBugzilla/services/catalog/singleton
+    ```
+
 3. For the __User Auth__ fields, type your Bugzilla username and password.
 4. On the Headers tab, for the **Name** type `Accept` and for the **Value** type any of the following:
 	  + `application/rdf+xml`
 	  + `application/json`
 	  + `application/xml`
-
-     Then, click **Add/Change** to add the `Accept` header.
-5. Click **Get** to execute the HTTP GET method. You should receive the complete Service Provider Catalog in the format you requested via `Accept` header. OSLC4J and JAX-RS produce the correct serialization based on the `Accept` header.
+5. Then, click **Add/Change** to add the `Accept` header.
+6. Click **Get** to execute the HTTP GET method. You should receive the complete Service Provider Catalog in the format you requested via `Accept` header. OSLC4J and JAX-RS produce the correct serialization based on the `Accept` header.
 
 Next, try it with the URL for one of the Service Providers. (The exact URL will depend on the Product ID of the products on your Bugzilla server.)
 

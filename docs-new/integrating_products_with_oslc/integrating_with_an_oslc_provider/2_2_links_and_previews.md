@@ -75,7 +75,9 @@ The NinaCRM application includes a simple proxy service; we won't look at the pr
 
 With the simple proxy service, you can send the URL `http://example.com/anything/etc` to the proxy with the following URL:
 
-    http://localhost:8181/ninacrm/proxy?uri=http://example.com/anything/etc
+```text
+http://localhost:8181/ninacrm/proxy?uri=http://example.com/anything/etc
+```
 
 The proxy service will call the URL specified with the same method and headers as the original request and the return the results.
 
@@ -115,47 +117,51 @@ Open the file `index.jsp` in `/src/main/webapp/` and search for `dojo.addOnLoad(
 
 Here, when the page is done loading we use the `dojo.query()` method to get all the links on the page, and then for each link we add an event handler to run the `showPreview()` method when someone mouses over the link.
 
-	dojo.addOnLoad(addPreviewMouseOverHandlers);	
-	var hostname ="localhost";
+```javascript
+dojo.addOnLoad(addPreviewMouseOverHandlers);    
+var hostname ="localhost";
 
-	function addPreviewMouseOverHandlers() {
-	 dojo.query("a").forEach(function(elem) {
-	  elem.onmouseover = function() { showPreview(elem); };
-	 });
-	}
+function addPreviewMouseOverHandlers() {
+ dojo.query("a").forEach(function(elem) {
+  elem.onmouseover = function() { showPreview(elem); };
+ });
+}
+```
 	
 Here's the `showPreview()` method:
 
-	function showPreview(elem) { // (1) 
-	  var previewURI = elem.getAttribute("href"); // (2) 
-	  if (!previewURI) return;
-	  dojo.xhrGet({  // (3) 
-		url: "http://"+hostname+":8181/ninacrm/proxy?uri=" + previewURI,
-		handleAs:"xml",
-		headers: {
-		  "Accept": "application/x-oslc-compact+xml", // (4) 
-		}, 
-		load: function(data) {
-		  try {
-			var previewData = parsePreview(data); // (5) 
-			var html = "<iframe src='" + previewData.uri + "' "; // (6) 
-			var w = previewData.width ? previewData.width : "30em";
-			var h = previewData.height ? previewData.height : "10em";
-			html += " style='border:0px; height:" + h + "; width:" + w + "'";
-			html += "></iframe>";
-			var tip = new dijit.Tooltip({label: html, connectId: elem}); // (7) 
-			tip.open(elem);
-		  } catch (e) { // (8) 
-			var tip = new dijit.Tooltip({label: "Error parsing", connectId: elem});
-			tip.open(elem);
-		  }
-		},
-		error: function (error) {
-		  var tip = new dijit.Tooltip({label: "Preview not found", connectId: elem});
-		  tip.open(elem); // (9) 
-		}
-	  });
-	}
+```javascript
+function showPreview(elem) { // (1) 
+  var previewURI = elem.getAttribute("href"); // (2) 
+  if (!previewURI) return;
+  dojo.xhrGet({  // (3) 
+    url: "http://"+hostname+":8181/ninacrm/proxy?uri=" + previewURI,
+    handleAs:"xml",
+    headers: {
+      "Accept": "application/x-oslc-compact+xml", // (4) 
+    }, 
+    load: function(data) {
+      try {
+        var previewData = parsePreview(data); // (5) 
+        var html = "<iframe src='" + previewData.uri + "' "; // (6) 
+        var w = previewData.width ? previewData.width : "30em";
+        var h = previewData.height ? previewData.height : "10em";
+        html += " style='border:0px; height:" + h + "; width:" + w + "'";
+        html += "></iframe>";
+        var tip = new dijit.Tooltip({label: html, connectId: elem}); // (7) 
+        tip.open(elem);
+      } catch (e) { // (8) 
+        var tip = new dijit.Tooltip({label: "Error parsing", connectId: elem});
+        tip.open(elem);
+      }
+    },
+    error: function (error) {
+      var tip = new dijit.Tooltip({label: "Preview not found", connectId: elem});
+      tip.open(elem); // (9) 
+    }
+  });
+}
+```
 
 Here's how it works:
 
@@ -171,38 +177,40 @@ We also account for errors in parsing the XML or if the link fails to load.
 
 Here's the `parsePreview()` method that we use to parse the XML:
 
-	function parsePreview(xml) { // (1)  
-	  var ret = {};
-	  var compact = firstChild(firstChild(xml));
-	  var preview = firstChild(
-		firstChildNamed(compact,'oslc:smallPreview')); // (2) 
-	  if (preview) {
-		var document = firstChildNamed(preview, 'oslc:document');
-		if (document) ret.uri = document.getAttribute('rdf:resource');
-		var height = firstChildNamed(preview, 'oslc:hintHeight');
-		ret.height = height.textContent;
-		var width = firstChildNamed(preview, 'oslc:hintWidth');
-		ret.width = width.textContent;
-	  }
-	  return ret;
-	}
+```javascript
+function parsePreview(xml) { // (1)  
+  var ret = {};
+  var compact = firstChild(firstChild(xml));
+  var preview = firstChild(
+    firstChildNamed(compact,'oslc:smallPreview')); // (2) 
+  if (preview) {
+    var document = firstChildNamed(preview, 'oslc:document');
+    if (document) ret.uri = document.getAttribute('rdf:resource');
+    var height = firstChildNamed(preview, 'oslc:hintHeight');
+    ret.height = height.textContent;
+    var width = firstChildNamed(preview, 'oslc:hintWidth');
+    ret.width = width.textContent;
+  }
+  return ret;
+}
 
-	function firstChild(e) { // (3) 
-	  for (x=0; x<e.childNodes.length; x++) {
-		if (e.childNodes[x].nodeType == Node.ELEMENT_NODE) {
-		  return e.childNodes[x];
-		}
-	  }
-	}
+function firstChild(e) { // (3) 
+  for (x=0; x<e.childNodes.length; x++) {
+    if (e.childNodes[x].nodeType == Node.ELEMENT_NODE) {
+      return e.childNodes[x];
+    }
+  }
+}
 
-	function firstChildNamed(e, nodeName) { // (4) 
-	  for (x=0; x<e.childNodes.length; x++) {
-		if (e.childNodes[x].nodeType == Node.ELEMENT_NODE 
-		  && e.childNodes[x].nodeName == nodeName) {
-		  return e.childNodes[x];
-		}
-	  }
-	}
+function firstChildNamed(e, nodeName) { // (4) 
+  for (x=0; x<e.childNodes.length; x++) {
+    if (e.childNodes[x].nodeType == Node.ELEMENT_NODE 
+      && e.childNodes[x].nodeName == nodeName) {
+      return e.childNodes[x];
+    }
+  }
+}
+```
 
 And here's how it works:
 

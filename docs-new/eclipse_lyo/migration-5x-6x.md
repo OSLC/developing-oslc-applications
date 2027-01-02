@@ -223,7 +223,7 @@ import jakarta.inject.*;
 ```
 
 **Complete Package Mapping:**
-```
+```text
 javax.servlet              → jakarta.servlet
 javax.ws.rs                → jakarta.ws.rs
 javax.inject               → jakarta.inject

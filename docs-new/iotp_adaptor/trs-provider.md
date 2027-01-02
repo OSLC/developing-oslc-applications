@@ -49,7 +49,7 @@ The following sections describe the steps required to add a TRS provider to an O
 
 ### Update the pom.xml file to include the dependency on oslc-trs.
 
-```
+```xml
  <dependency>
         <groupId>org.eclipse.lyo</groupId>
         <artifactId>oslc-trs</artifactId>
@@ -121,7 +121,7 @@ updateChangeLog in a production implementation would to add the events to the Ch
 
 Register the new REST service class with the application referenced in javax.ws.rs.Application parameter in the web.xml file: com.ibm.oslc.adaptor.iotp.servlet.Application:
 
-```
+```java
     // Start of user code Custom Resource Classes
     // TRS service
     RESOURCE_CLASSES.add(TrackedResourceSetService.class);
@@ -138,7 +138,7 @@ This is needed to bootstrap discovery for the jazz based apps. For example, LQE 
 Update the iotp-adaptor rootservices to provide additional TRS provider information:
 
 
-```
+```xml
     xmlns:iotp="http://jazz.net/ns/dm/iotp#"
     xmlns:oslc="http://open-services.net/ns/core#"
     xmlns:dc="http://purl.org/dc/terms/"
@@ -171,7 +171,7 @@ This is different than the CredentialsFilter from the BugzillaAdapter sample bec
 
 If the doFilter checks to see if the token is blank to see if this is a two-legged oauth request. If it is, it validates the message:
 
-```
+```java
 // test if this is a valid two-legged oauth request
 if ("".equals(message.getToken())) {
     validateTwoLeggedOAuthMessage(message);
@@ -196,7 +196,7 @@ Verify the content is as expected. It should be something like:
 
 Get the TRS: https://localhost:9443/iotp/services/trs
 
-```
+```text
 @prefix trs:     <http://open-services.net/ns/core/trs#> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
@@ -230,7 +230,7 @@ Get the TRS: https://localhost:9443/iotp/services/trs
 
 Get the Base resources: https://localhost:9443/iotp/services/trs/base
 
-```
+```xml
 <rdf:RDF
   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
   xmlns:dcterms="http://purl.org/dc/terms/"
@@ -344,7 +344,7 @@ After the rebuild index is completed, use SPARQL to query LQE for the newly adde
 
 Enter a query such as:
 
-```
+```sql
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX oslc_cm: <http://open-services.net/ns/cm#>
 SELECT ?resource ?title
@@ -421,16 +421,18 @@ The iotp-adaptor TRS provider should provide two TRS providers as configured in 
 
 These are defined in the rootservices document:
 
-    <iotp:trackedResourceSetProvider>
-        <trs:TrackedResourceSetProvider>
-            <trs:trackedResourceSet rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/trs" />
-            <dc:title>TRS 2.0 for IoT Platform Resources</dc:title>
-            <dc:description>TRS 2.0 feed for IoT Platform resources</dc:description>
-            <dc:type     rdf:resource="http://open-services.net/ns/cm#" />
-            <oslc:domain rdf:resource="http://open-services.net/ns/cm#" />
-            <oslc:domain rdf:resource="http://open-services.net/ns/am#" />
-        </trs:TrackedResourceSetProvider>
-    </iotp:trackedResourceSetProvider>
+```xml
+<iotp:trackedResourceSetProvider>
+    <trs:TrackedResourceSetProvider>
+        <trs:trackedResourceSet rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/trs" />
+        <dc:title>TRS 2.0 for IoT Platform Resources</dc:title>
+        <dc:description>TRS 2.0 feed for IoT Platform resources</dc:description>
+        <dc:type     rdf:resource="http://open-services.net/ns/cm#" />
+        <oslc:domain rdf:resource="http://open-services.net/ns/cm#" />
+        <oslc:domain rdf:resource="http://open-services.net/ns/am#" />
+    </trs:TrackedResourceSetProvider>
+</iotp:trackedResourceSetProvider>
+```
 
 LQE requires each TRS provider to specifies the dcterms:type property to classify feed resources in order to support merging resource shapes for Report Builder. This is usually an OSLC domain URI:
 

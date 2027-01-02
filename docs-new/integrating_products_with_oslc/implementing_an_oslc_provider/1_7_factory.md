@@ -16,14 +16,16 @@ Open the file `BugzillaChangeRequestService.java` in the **org.eclipse.lyo.oslc4
 
 First search for the `@OslcCreationFactory` annotation: 
 
-    @OslcCreationFactory
-    (
-      title = "Change Request Creation Factory",
-      label = "Change Request Creation",
-      resourceShapes = {OslcConstants.PATH_RESOURCE_SHAPES + "/" + Constants.PATH_CHANGE_REQUEST},
-      resourceTypes = {Constants.TYPE_CHANGE_REQUEST},
-      usages = {OslcConstants.OSLC_USAGE_DEFAULT}
-    )
+```java
+@OslcCreationFactory
+(
+  title = "Change Request Creation Factory",
+  label = "Change Request Creation",
+  resourceShapes = {OslcConstants.PATH_RESOURCE_SHAPES + "/" + Constants.PATH_CHANGE_REQUEST},
+  resourceTypes = {Constants.TYPE_CHANGE_REQUEST},
+  usages = {OslcConstants.OSLC_USAGE_DEFAULT}
+)
+```
 
 Notice that we've specified a `resourceShapes` location; we'll cover that in more detail below.
 
@@ -31,7 +33,9 @@ As with our other services, OSLC4J uses this annotation and automatically adds t
 
 Because we haven't set any different path, the creation factory will be available at the root path of our **BugzillaChangeRequestService** class which is `{productId}/changeRequests`. For example, if your adapter is running at `localhost:8080` and the product ID is `1`, the creation factory will be at the following URL:
 
-    http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests
+```text
+http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests
+```
 
 Our adapter recognizes that you are invoking the Creation Factory (instead of requesting a listing of bugs) if you request that URL using HTTP POST (instead of GET).  
 
@@ -41,39 +45,47 @@ Our adapter recognizes that you are invoking the Creation Factory (instead of re
 
 In `BugzillaChangeRequestService.java`, search for the the `addChangeRequest()` method. Note the JAX-RS annotations:
 
-    @POST
-    @Consumes({OslcMediaType.APPLICATION_RDF_XML, OslcMediaType.APPLICATION_XML, OslcMediaType.APPLICATION_JSON})
-    @Produces({OslcMediaType.APPLICATION_RDF_XML, OslcMediaType.APPLICATION_XML, OslcMediaType.APPLICATION_JSON})
+```java
+@POST
+@Consumes({OslcMediaType.APPLICATION_RDF_XML, OslcMediaType.APPLICATION_XML, OslcMediaType.APPLICATION_JSON})
+@Produces({OslcMediaType.APPLICATION_RDF_XML, OslcMediaType.APPLICATION_XML, OslcMediaType.APPLICATION_JSON})
+```
 
 The `@Consumes` annotation indicates that the method accepts a **BugzillaChangeRequest** in RDF/XML, XML, or JSON format; the `@Produces` annotation indicates that it will return the same.
 
 The following code in the `addChangeRequest()` method creates a new Bugzilla bug from an OSLC **BugzillaChangeRequest** object (using the previously discussed `createBug()` method)::
 
-    final String newBugId = BugzillaManager.createBug(httpServletRequest,
-                            changeRequest, productId);     
+```java
+final String newBugId = BugzillaManager.createBug(httpServletRequest,
+                        changeRequest, productId);     
+```
 
 Next, we convert the bug into a **BugzillaChangeRequest**:
 
-    final Bug newBug = BugzillaManager.getBugById(httpServletRequest,
-                       newBugId);
-        
-    BugzillaChangeRequest newChangeRequest;
+```java
+final Bug newBug = BugzillaManager.getBugById(httpServletRequest,
+                   newBugId);
 
-    try {
-      newChangeRequest = BugzillaChangeRequest.fromBug(newBug);
-    } catch (Exception e) {
-      throw new WebApplicationException(e);
-    }
+BugzillaChangeRequest newChangeRequest;
+
+try {
+  newChangeRequest = BugzillaChangeRequest.fromBug(newBug);
+} catch (Exception e) {
+  throw new WebApplicationException(e);
+}
+```
 
 Then we return the new **BugzillaChangeRequest** as the body of a POST response:
 
-    URI about = getAboutURI(productId + "/changeRequests/" + newChangeRequest.getIdentifier());
-    newChangeRequest.setServiceProvider(
-      ServiceProviderCatalogSingleton.getServiceProvider(httpServletRequest, productId).getAbout());
-    newChangeRequest.setAbout(about);
-    setETagHeader(getETagFromChangeRequest(newChangeRequest), httpServletResponse);
+```java
+URI about = getAboutURI(productId + "/changeRequests/" + newChangeRequest.getIdentifier());
+newChangeRequest.setServiceProvider(
+  ServiceProviderCatalogSingleton.getServiceProvider(httpServletRequest, productId).getAbout());
+newChangeRequest.setAbout(about);
+setETagHeader(getETagFromChangeRequest(newChangeRequest), httpServletResponse);
 
-    return Response.created(about).entity(changeRequest).build();
+return Response.created(about).entity(changeRequest).build();
+```
 
 Note that we set the `Location` header (via `Response.created()`) to the `about` URI for the new **BugzillaChangeRequest**; this is a SHOULD requirement of [the Core specification](https://docs.oasis-open-projects.org/oslc-op/core/v3.0/os/oslc-core.html).
 
@@ -84,36 +96,42 @@ If you can create new bugs on your Bugzilla application, you should be able to c
 1. In Firefox or Chrome, open the **Poster** plugin.
 2. In the **URL** field, type the URL for the Creation Factory (replace {ProductID} with a valid ID for a Bugzilla product):
     
-        http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests
+    ```text
+    http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests
+    ```
+
 3. In the **User Auth** fields, type your Bugzilla username and password.
 4. On the **Headers** tab, for the **Name** type `Content-Type` and for the **Value** type `application/rdf+xml`
 5. In the **Body** field enter the following example RDF/XML content. Change `you@example.com` to reflect your Bugzilla login/email; you might have to change some values depending on how your Bugzilla product has been configured, specifically `bugz:operatingSystem` and `bugz:component`.
 		 
-		 <rdf:RDF
-		   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-		   xmlns:oslc="http://open-services.net/ns/core#"
-		   xmlns:bugz="http://www.bugzilla.org/rdf#"
-		   xmlns:foaf="http://xmlns.com/foaf/0.1/"
-		   xmlns:dcterms="http://purl.org/dc/terms/"
-		   xmlns:oslc_cm="http://open-services.net/ns/cm#">
+    ```xml
+    <rdf:RDF
+      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+      xmlns:oslc="http://open-services.net/ns/core#"
+      xmlns:bugz="http://www.bugzilla.org/rdf#"
+      xmlns:foaf="http://xmlns.com/foaf/0.1/"
+      xmlns:dcterms="http://purl.org/dc/terms/"
+      xmlns:oslc_cm="http://open-services.net/ns/cm#">
 
-		   <oslc_cm:ChangeRequest>
-			 <bugz:operatingSystem>Linux</bugz:operatingSystem>
-			 <rdf:type rdf:resource="http://open-services.net/ns/cm#BugzillaChangeRequest"/>
-			 <oslc_cm:status>NEW</oslc_cm:status>
-			 <bugz:priority>---</bugz:priority>
-			 <dcterms:title>New bug entered from OSLC Adapter</dcterms:title>
-			 <bugz:version>unspecified</bugz:version>
-			 <bugz:platform>PC</bugz:platform>
-			 <dcterms:contributor>
-			   <foaf:Person rdf:about="http://localhost:8080/OSLC4JBugzilla/person?mbox=you%40example.com">
-				 <foaf:mbox>you@example.com</foaf:mbox>
-			   </foaf:Person>
-			 </dcterms:contributor>
-			 <bugz:component>Server</bugz:component>
-			 <oslc_cm:severity>Unclassified</oslc_cm:severity>
-		   </oslc_cm:ChangeRequest>
-		 </rdf:RDF>
+      <oslc_cm:ChangeRequest>
+        <bugz:operatingSystem>Linux</bugz:operatingSystem>
+        <rdf:type rdf:resource="http://open-services.net/ns/cm#BugzillaChangeRequest"/>
+        <oslc_cm:status>NEW</oslc_cm:status>
+        <bugz:priority>---</bugz:priority>
+        <dcterms:title>New bug entered from OSLC Adapter</dcterms:title>
+        <bugz:version>unspecified</bugz:version>
+        <bugz:platform>PC</bugz:platform>
+        <dcterms:contributor>
+          <foaf:Person rdf:about="http://localhost:8080/OSLC4JBugzilla/person?mbox=you%40example.com">
+            <foaf:mbox>you@example.com</foaf:mbox>
+          </foaf:Person>
+        </dcterms:contributor>
+        <bugz:component>Server</bugz:component>
+        <oslc_cm:severity>Unclassified</oslc_cm:severity>
+      </oslc_cm:ChangeRequest>
+    </rdf:RDF>
+    ```
+
 6. Click **Post** to execute the HTTP POST method. You should receive a **201 Created** status header and the response body should contain the RDF/XML **BugzillaChangeRequest** representation of the new bug.
 
 
@@ -126,13 +144,17 @@ To make it possible for client programs to automatically determine which Bugzill
 
 Fortunately, OSLC4J automates the creation of Resource Shape documents from our existing description of a **BugzillaChangeRequest**. All we must do is declare the location in our `@OslcCreationFactory` annotation:
 
-    resourceShapes = {OslcConstants.PATH_RESOURCE_SHAPES + "/" + Constants.PATH_CHANGE_REQUEST}
+```java
+resourceShapes = {OslcConstants.PATH_RESOURCE_SHAPES + "/" + Constants.PATH_CHANGE_REQUEST}
+```
 
 Which indicates the resource shape will be located at the URI `resourceShapes/changeRequest`. For example if your Bugzilla adapter is running at `localhost:8080`, the Resource Shape will be available at this URL:
 
-    http://localhost:8080/OSLC4JBugzilla/services/resourceShapes/changeRequest
+```text
+http://localhost:8080/OSLC4JBugzilla/services/resourceShapes/changeRequest
+```
 
-You can open <http://localhost:8080/OSLC4JBugzilla/services/resourceShapes/changeRequest> in a browser to view the Resource Shape as an RDF/XML document. You can also use Postman, Insomnia, or another REST client with an `Accept` header of `application/json` to retrieve it in JSON format.
+You can open <http://localhost:8080/OSLC4JBugzilla/services/resourceShapes/changeRequest> in a browser to view the Resource Shape as an RDF/XML document. You can also use Yaak or another REST client with an `Accept` header of `application/json` to retrieve it in JSON format.
 
 Note that the document includes not only OSLC CM properties such as `relatedChangeRequest` or `inprogress`, but also Bugzilla-specific properties like `priority` and `version`; this indicates it was assembled from our **BugzillaChangeRequest** class.
 

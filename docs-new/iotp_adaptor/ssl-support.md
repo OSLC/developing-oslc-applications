@@ -56,7 +56,7 @@ The keytool command is used for self-authentication or data integrity and authen
 
 For example: 
 
-```
+```bash
 cd ~/workspace/iotp-adaptor
 keytool -keystore keystore -alias jetty -genkey -keyalg RSA -validity 360
 
@@ -94,7 +94,7 @@ Once a CA has sent you a certificate, or if you generated your own certificate w
 
 Use keytool to load a certificate in PEM form directly into a keystore. The PEM format is a text encoding of certificates.
 
-```
+```bash
 keytool -keystore keystore -import -alias jetty -file jetty.crt -trustcacerts
 ```
 
@@ -102,7 +102,7 @@ keytool -keystore keystore -import -alias jetty -file jetty.crt -trustcacerts
 
 For Tomcat, edit server.xml and configure a connector:
 
-```
+```xml
 <Connector 
 	port="443" maxHttpHeaderSize="8192" maxThreads="150"
 	minSpareThreads="25" maxSpareThreads="75"
@@ -135,7 +135,7 @@ Uncomment and configure the following properties in ssl.ini:
 * jetty.sslContext.keyStorePath Sets the location of the keystore that you configured with your certificates.
 * jetty.sslContext.keyStorePassword Sets the Password for the keystore.
 
-```
+```bash
 java -jar /path/to/jetty-dist/start.jar --add-to-start=ssl
 ```
 
@@ -145,7 +145,7 @@ In eclipse jetty, ${jetty.base}/start.d
 
 Note: While the Jetty Maven Plugin can be very useful for development we do not recommend its use in a production capacity. In order for the plugin to work it needs to leverage many internal Maven apis and Maven itself it not a production deployment tool. We recommend either the traditional distribution deployment approach or using [embedded Jetty](https://www.eclipse.org/jetty/documentation/9.4.x/advanced-embedding.html).
 
-```
+```bash
 mvn jetty:run # runs jetty on an unassembled webapp
 
 mvn jetty:help -Ddetail=true -Dgoal=<goal name>

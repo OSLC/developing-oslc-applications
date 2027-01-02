@@ -50,13 +50,15 @@ You can deploy the WAR file created in the iotp-adaptor/iotp-adaptor eclipse Mav
 
 After installing, edit your .bash_profile or whatever is appropriate for your platform and set the JETTY_HOME environment variable. For example:
 
-    export JETTY_HOME=~/Applications/jetty-distribution-9.4.5.v20170502
+```bash
+export JETTY_HOME=~/Applications/jetty-distribution-9.4.5.v20170502
+```
 
 Next use the Eclipse Marketplace to install Eclipse Jetty if you want to be able to lanuch iotp-adaptor as a Jetty Webapp. Use `src/main/webapp` as the WebApp Folder so that changes made during debugging will be immediately available. Typically use `/iotp` as the Context Path.
 
 Add the following VM arguments:
 
-```
+```text
 -Diot.platform.base=internetofthings.ibmcloud.com
 -Diot.platform.api.version=v0002
 -Dlog4j.debug=true

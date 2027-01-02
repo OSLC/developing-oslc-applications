@@ -12,7 +12,7 @@ There are also opportunities to introduce other automated tests for the generate
 
 The OSLC4J OslcClient provides OAuth and Jazz FORM based login, and these are what is supported by the jazz.net apps. But does not directly support pre-emptive login with user credentials which is required by the IBM Watson IoT Platform. There's no constructor `OslcClient(String userId, String password)`. These a straightforward work around demonstrated in the following code fragment (which comes from C4IoTConnectorTests.java). The workaround is to construct a simple OslcClient, and then add an Authorization header that will be included on all requests.
 
-```
+```java
 		try {
 			client = new OslcClient();
 			// Add a receptor to set the Authorization header as a default 
@@ -58,7 +58,7 @@ This test pattern doesn't require much prior setup, and leaves the data source u
 
 Here's the implementation of this typical pattern on Watson IoT Platform DeviceType:
 
-```
+```java
 	@Test
 	public void testDeviceType() throws Exception {
 		String uri = creationFactory.replace("devicetype", "iotDeviceTypes") + "/TestDeviceType";

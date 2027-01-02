@@ -21,7 +21,7 @@ The OAuth implementation used by iotp-adaptor is provided by eclipse/Lyo. There 
 
 Lyo Designer generates the Application.java OslcWinkApplication file, but does not by default include OAuth support. You have to add it in the user code inside the static initializer in Application class.
 
-```
+```java
 // Start of user code Custom Resource Classes
 // OAuth service and Swagger.io service
 try {
@@ -45,7 +45,7 @@ RESOURCE_CLASSES.add(TrackedResourceSetService.class);
 This add additional services to your Web app in order to support OAuth1.0a. The OAuth classes need to be added using the Class.ForName method instead of through imports because they are defined in a separate, reusable Web application WAR file, not a Java JAR file.
 
 This dependency in the iotp-adaptor pom.xml file causes the oauth-webapp to be merged with the iotp-adaptor app when the user does a maven install.
-```
+```xml
 <dependency>
     <groupId>org.eclipse.lyo.server</groupId>
     <artifactId>oauth-webapp</artifactId>
