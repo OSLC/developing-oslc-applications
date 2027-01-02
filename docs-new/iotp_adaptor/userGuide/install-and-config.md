@@ -2,7 +2,7 @@
 
 The iopt-adaptor is sample code available at [OSLC/iotp-adaptor](https://github.com/OSLC/iotp-adaptor). The GitHub repo does not contain a build of the adaptor, so you will need to build one yourself. [Environment Setup](../environment-setup) describes in detail how to do this in an eclipse Maven project. But if you have maven installed on your machine, you can easily use the command line to build the WAR file.
 
-```
+```bash
 git clone https://github.com/OSLC/iotp-adaptor.git
 cd iotp-adaptor/iotp-adaptor
 mvn install
@@ -22,7 +22,7 @@ For example, download [Tomcat 9](https://tomcat.apache.org/download-90.cgi) and 
 
 Here's some minimal sample commands that work on MacOS. Adjust the paths below to where you cloned iotp-adaptor and installed Tomcat, and open the link on the browser any way that is convenient for you. This also assumes you're using the default base uri of http://localhost:8080, port 8080, and scheme http in the iotp/WEB-INF/web.xml file.
 
-```
+```bash
 cd ~/bin
 wget http://www.trieuvan.com/apache/tomcat/tomcat-9/v9.0.7/bin/apache-tomcat-9.0.7.zip
 unzip apache-tomcat-9.0.7.zip
@@ -47,7 +47,7 @@ These values correspond to the defaults for Tomcat, so no editing is required if
 
 If these values need to change, edit them in the web.xml file. For example, here's how to change the port to 8081:
 
-```
+```xml
 	<context-param>
 		<description>Scheme used for URI when registering ServiceProvider.  Can be overridden by System property of the same name.</description>
 		<param-name>com.ibm.oslc.adaptor.iotp.servlet.scheme</param-name>

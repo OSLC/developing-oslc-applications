@@ -104,8 +104,10 @@ Bugzilla bugs also have attributes that do not map to any OSLC Change Management
 
 We set these properties in the `fromBug()` method in the **BugzillaChangeRequest** class. Here's the code that sets `bugz:product` and `bugz:component`:
 
-   changeRequest.setProduct(bug.getProduct());
-   changeRequest.setComponent(bug.getComponent());
+```java
+changeRequest.setProduct(bug.getProduct());
+changeRequest.setComponent(bug.getComponent());
+```
 
 You can explore the `fromBug()` method to see how the other properties are set.
 
@@ -118,11 +120,15 @@ Open `BugzillaChangeRequestService.java` in the **org.eclipse.lyo.oslc4j.bugzill
 
 Note the `@Path` annotation near the top of the class:
 
-    @Path("{productId}/changeRequests")
+```java
+@Path("{productId}/changeRequests")
+```
 
 Recall that in `ServiceProviderCatalogSingleton.java` we registered a Service Provider for every Bugzilla product and used the product ID of the product in the URL for the Service Provider. So if the ID of a Bugzilla product is **2**, our base URL for the **BugzillaChangeRequestService** methods will be: 
 
-    http://hostname:8080/OSLC4JBugzilla/services/2/changeRequests
+```text
+http://hostname:8080/OSLC4JBugzilla/services/2/changeRequests
+```
 
 ### Providing representations of Bugzilla Bugs as RDF+XML or JSON 
 
@@ -143,11 +149,15 @@ In Firefox or Chrome, open the Poster plugin.
 
 for the __URL__ field, type the URL for a list of all the bugs for a product:
 
-    http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests
+```text
+http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests
+```
 
 For example, with a product ID of **1**:
 
-    http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests
+```text
+http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests
+```
 
 For the __User Auth__ fields, type your Bugzilla username and password.
 
@@ -165,11 +175,15 @@ Click **Get** to execute the HTTP GET method and you should receive the collecti
 
 Follow the procedure above for a collection of bugs, but for the __URL__ field, type the URL for a single bug: 
 
-    http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests/{bugId}
+```text
+http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests/{bugId}
+```
 
 For example, with a Product ID of **1** and a Bug ID of **10**:
 
-    http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/10
+```text
+http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/10
+```
 
 Click **Get** and you should receive the bug in the format you requested via `Accept` header. 
 
@@ -281,10 +295,14 @@ public Response getHtmlChangeRequest(
 
 Simple enough: given the ID number (`{changeRequestId}`) for a particular bug, the OSLC Bugzilla adapter will forward you directly to the web page for the bug in Bugzilla (`show_bug.cgi?id={changeRequestId}`). For example, a request from the adapter for bug 531 in Product 1 at the following URL…
 
-    http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/531
+```text
+http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/531
+```
     
 … will forward you to the Bugzilla page for the bug at this URL (if you are running Bugzilla using the provided Docker instructions):
 
-    http://localhost/bugzilla/show_bug.cgi?id=531
+```text
+http://localhost/bugzilla/show_bug.cgi?id=531
+```
 
 That's useful on its own, but OSLC also specifies a capability called [OSLC Resource Preview](https://docs.oasis-open-projects.org/oslc-op/core/v3.0/os/resource-preview.html) (aka UI preview) for showing preview information about a resource in another tool. We'll tackle these rich preview formats in the next section.

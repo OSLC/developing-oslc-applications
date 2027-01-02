@@ -103,15 +103,17 @@ First, we add two buttons to the HTML code of the incident page.
 
 In the `index.jsp` file, search for the comment `Add link via OSLC Delegated Picker`. There you'll find the HTML for the buttons:
 
-	<button id="selectDefectButton" type="button" 
-	  dojoType="dijit.form.Button" onclick="selectDefect()">  
-	  Select Defect to Link to...
-	</button>
- 
-	<button id="createDefectButton" type="button" 
-	  dojoType="dijit.form.Button" onclick="createDefect()">
-	  Create Defect to Link to...
-	</button>
+```html
+<button id="selectDefectButton" type="button" 
+  dojoType="dijit.form.Button" onclick="selectDefect()">  
+  Select Defect to Link to...
+</button>
+
+<button id="createDefectButton" type="button" 
+  dojoType="dijit.form.Button" onclick="createDefect()">
+  Create Defect to Link to...
+</button>
+```
 
 Note that each button uses the Dojo/Dijit button framework and launches a JavaScript method when clicked.
 
@@ -122,43 +124,47 @@ Next, we add the `selectDefect()` and `createDefect()` JavaScript methods.
 
 Because the end-result of both actions is the same – we will be adding a link to either a new or existing bug in Bugzilla – both methods invoke the same `postMessageProtocol()` method with the appropriate URL:
 
-	function selectDefect() {
-	  postMessageProtocol(selectDialogURL);
-	}
+```javascript
+function selectDefect() {
+  postMessageProtocol(selectDialogURL);
+}
 
-	function createDefect() {
-	  postMessageProtocol(createDialogURL);
-	}
+function createDefect() {
+  postMessageProtocol(createDialogURL);
+}
+```
 	
 Here's the `postMessageProtocol()` method that our buttons invoke:
 
-	var iframe;
-	function postMessageProtocol(dialogURL) {
-	  // Step 1
-	  dialogURL += '#oslc-core-postMessage-1.0';
+```javascript
+var iframe;
+function postMessageProtocol(dialogURL) {
+  // Step 1
+  dialogURL += '#oslc-core-postMessage-1.0';
 
-	  // Step 2
-	  var listener = dojo.hitch(this, function (e) {
-		var HEADER = "oslc-response:";
-		if (e.source == iframe.contentWindow && e.data.indexOf(HEADER) === 0) {
-		  // Step 4
-		  window.removeEventListener('message', listener, false);
-		  destroyFrame(iframe);
-		  handleMessage(e.data.substr(HEADER.length));		
-		}
-	  });
-	  window.addEventListener('message', listener, false);
-  
-	  // Step 3
-	  iframe = document.createElement('iframe');
-	  iframe.width = 500;
-	  iframe.height = 375;
-	  iframe.src = dialogURL;
-  
-	  // Step 4
-	  displayFrame(iframe);
-	  container.appendChild(iframe);
-	};
+  // Step 2
+  var listener = dojo.hitch(this, function (e) {
+    var HEADER = "oslc-response:";
+    if (e.source == iframe.contentWindow && e.data.indexOf(HEADER) === 0) {
+      // Step 4
+      window.removeEventListener('message', listener, false);
+      destroyFrame(iframe);
+      handleMessage(e.data.substr(HEADER.length));      
+    }
+  });
+  window.addEventListener('message', listener, false);
+
+  // Step 3
+  iframe = document.createElement('iframe');
+  iframe.width = 500;
+  iframe.height = 375;
+  iframe.src = dialogURL;
+
+  // Step 4
+  displayFrame(iframe);
+  container.appendChild(iframe);
+};
+```
 
 Here's how it works:
 
@@ -169,50 +175,58 @@ Here's how it works:
 
 Here's the `displayFrame()` method, which is basically a wrapper for the [Dojo/Dijit dialog](http://livedocs.dojotoolkit.org/dijit/Dialog) method:
 
-	var dialog;
-	function displayFrame(frame) {
-	  if (!dialog) dialog = new dijit.Dialog();
-	  dialog.setContent(frame);
-	  dialog.show();
-	}
+```javascript
+var dialog;
+function displayFrame(frame) {
+  if (!dialog) dialog = new dijit.Dialog();
+  dialog.setContent(frame);
+  dialog.show();
+}
+```
 
 And here is the `handleMessage()` method, which evaluates the returned JSON representation of a bug for the URL and title:
 
-	function handleMessage(message) {
-	  var json = message.substring(message.indexOf("{"), message.length);
-	  var results = JSON.parse(json);
-	  var linkname = results["oslc:results"][0]["oslc:label"];
-	  var linkurl = results["oslc:results"][0]["rdf:resource"];
-	  addLink(linkname, linkurl);
-	}
+```javascript
+function handleMessage(message) {
+  var json = message.substring(message.indexOf("{"), message.length);
+  var results = JSON.parse(json);
+  var linkname = results["oslc:results"][0]["oslc:label"];
+  var linkurl = results["oslc:results"][0]["rdf:resource"];
+  addLink(linkname, linkurl);
+}
+```
 	
 Finally, we add a link to the page with the `addLink()` method:
 
-	function addLink(linkname, linkurl) {
-	  dojo.xhrPost( {  
-		url: "http://"+hostname+":8181/ninacrm/data",
-		headers: { "Content-Type": "application/x-www-form-urlencoded" },
-		postData: "linkname=" + linkname + "&linkurl=" + linkurl,
-		load: function(data) {
-		  status("Added link!");
-		  var li = document.createElement("li");
-		  li.innerHTML = "<a href='" + linkurl + "' onclick='showPreview()'>" + linkname + "</a>";
-		  var ul = dojo.byId("linkList").appendChild(li);
-		  addPreviewMouseOverHandlers();
-		},
-		error: function (error) {
-		  status("Error adding link!");
-		}
-	  });
-	}
+```javascript
+function addLink(linkname, linkurl) {
+  dojo.xhrPost( {  
+    url: "http://"+hostname+":8181/ninacrm/data",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    postData: "linkname=" + linkname + "&linkurl=" + linkurl,
+    load: function(data) {
+      status("Added link!");
+      var li = document.createElement("li");
+      li.innerHTML = "<a href='" + linkurl + "' onclick='showPreview()'>" + linkname + "</a>";
+      var ul = dojo.byId("linkList").appendChild(li);
+      addPreviewMouseOverHandlers();
+    },
+    error: function (error) {
+      status("Error adding link!");
+    }
+  });
+}
+```
 
 The `addLink()` method sends the title and URL of the bug to the /ninacrm/data service, which adds the information to the database. If successful, we add the link to the `<ul id="linkList">` element under the **Related Links** header.
 
 Throughout the process, we update a status message with the `status()` method:
 
-	function status(msg) {
-	  document.getElementById("status").innerHTML = msg;
-	}
+```javascript
+function status(msg) {
+  document.getElementById("status").innerHTML = msg;
+}
+```
 	
 
 ## Results

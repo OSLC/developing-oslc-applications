@@ -91,8 +91,10 @@ Update the project configurations for the projects.
 
 This will start the application. You will see a lot of messages in the Console view. The application will be running when you see this:
 
-    [INFO] Started Jetty Server
-    [INFO] Starting scanner at interval of 5 seconds.
+```text
+[INFO] Started Jetty Server
+[INFO] Starting scanner at interval of 5 seconds.
+```
 
 In your web browser navigate to the OSLC Catalog at [http://localhost:8080/OSLC4JBugzilla/services/catalog/singleton](http://localhost:8080/OSLC4JBugzilla/services/catalog/singleton)
 
@@ -111,8 +113,10 @@ Log in with your Bugzilla user ID and password.
 
 This will start the application. You will see a lot of messages in the Console view. The application will be running when you see this:
 
-    [INFO] Started Jetty Server
-    [INFO] Starting scanner at interval of 5 seconds.
+```text
+[INFO] Started Jetty Server
+[INFO] Starting scanner at interval of 5 seconds.
+```
 
 
 When the server starts, in your web browser navigate to [http://localhost:8181/ninacrm](http://localhost:8181/ninacrm) to see the NinaCRM example.

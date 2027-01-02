@@ -28,10 +28,12 @@ You may also choose to distribute the domain specifications into a number of dif
 
 So, a recommended structure of your projects is the following:
 
-    oslc-project/
-        oslc-model-project/
-        domain1-project/
-        domain2-project/
+```text
+oslc-project/
+    oslc-model-project/
+    domain1-project/
+    domain2-project/
+```
 
 Where
 
@@ -122,7 +124,9 @@ The generated classes contain placeholders that allow the developer to insert ad
 
 To illustrate, open a class file, and note the following placeholder:
 
-    // Start of user code imports
-    // End of user code
+```java
+// Start of user code imports
+// End of user code
+```
 
 Any code entered between these two lines of code is maintained across subsequent generations. In this example, the placeholder is intended for developer-specific imports, but any Java code can be inserted.

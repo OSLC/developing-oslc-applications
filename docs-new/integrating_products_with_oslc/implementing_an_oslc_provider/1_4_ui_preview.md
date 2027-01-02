@@ -23,43 +23,55 @@ Open the file `BugzillaChangeRequestService.java` in the **org.eclipse.lyo.oslc4
 
 Note the `@Produces` annotation:
 
-    @Produces({OslcMediaType.APPLICATION_X_OSLC_COMPACT_XML})
+```java
+@Produces({OslcMediaType.APPLICATION_X_OSLC_COMPACT_XML})
+```
 
 As with other media types, OSLC4J will handle serialization to the correct media types.
 
 The method first fetches the bug and converts it to a BugzillaChangeRequest:
 
-    final Bug bug = BugzillaManager.getBugById(httpServletRequest, changeRequestId);
+```java
+final Bug bug = BugzillaManager.getBugById(httpServletRequest, changeRequestId);
+```
     
 Then, it copies the "About" and "Title" attributes:
 
-    compact.setAbout(getAboutURI(productId + "/changeRequests/" + changeRequest.getIdentifier()));
-    compact.setTitle(changeRequest.getTitle());
+```java
+compact.setAbout(getAboutURI(productId + "/changeRequests/" + changeRequest.getIdentifier()));
+compact.setTitle(changeRequest.getTitle());
+```
     
 Then to help identify the source of the bug, we add the Bugzilla icon (from the server) to our compact representation:
 
-    String iconUri = BugzillaManager.getBugzillaUri() + "/images/favicon.ico";
-    compact.setIcon(new URI(iconUri));
+```java
+String iconUri = BugzillaManager.getBugzillaUri() + "/images/favicon.ico";
+compact.setIcon(new URI(iconUri));
+```
     
 Now we’ll build two Preview objects, `smallPreview` and `largePreview`, and pointers to the `smallPreview()` and `largePreview()` services in **BugzillaChangeRequestService**:
 
-	//Create and set attributes for OSLC preview resource
-	final Preview smallPreview = new Preview();
-	smallPreview.setHintHeight("11em");
-	smallPreview.setHintWidth("45em");
-	smallPreview.setDocument(new URI(compact.getAbout().toString() + "/smallPreview"));
-	compact.setSmallPreview(smallPreview);
+```java
+//Create and set attributes for OSLC preview resource
+final Preview smallPreview = new Preview();
+smallPreview.setHintHeight("11em");
+smallPreview.setHintWidth("45em");
+smallPreview.setDocument(new URI(compact.getAbout().toString() + "/smallPreview"));
+compact.setSmallPreview(smallPreview);
 
-	//Use the HTML representation of a change request as the large preview as well
-	final Preview largePreview = new Preview();
-	largePreview.setHintHeight("20em");
-	largePreview.setHintWidth("45em");
-	largePreview.setDocument(new URI(compact.getAbout().toString() + "/largePreview"));
-	compact.setLargePreview(largePreview);
+//Use the HTML representation of a change request as the large preview as well
+final Preview largePreview = new Preview();
+largePreview.setHintHeight("20em");
+largePreview.setHintWidth("45em");
+largePreview.setDocument(new URI(compact.getAbout().toString() + "/largePreview"));
+compact.setLargePreview(largePreview);
+```
 
 And finally return the compact XML:
 
-	return compact;
+```java
+return compact;
+```
 
 As with many other methods, we needed to create the Compact and Preview objects and then let OSLC4J take care of serializing them to RDF.
 
@@ -67,19 +79,25 @@ As with many other methods, we needed to create the Compact and Preview objects 
 
 The following assumes the Bugzilla adapter is running at `localhost:8080/OSLC4JBugzilla`
 
-Using Postman, Insomnia, or another REST client, input the following for the __URL__ field:
+Using Yaak or another REST client, input the following for the __URL__ field:
 
-    http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests/{bugId}
+```text
+http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests/{bugId}
+```
 
 For example, with a product ID of **1** and a bug ID of **10**:
 
-    http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/10
+```text
+http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/10
+```
 
 For the __User Auth__ fields, type your Bugzilla username and password.
 
 On the Headers tab, for the **Name** type `Accept` and for the **Value** type the following:
 
-    application/x-oslc-compact+xml
+```text
+application/x-oslc-compact+xml
+```
 
 Then, click **Add/Change** to add the `Accept` header.
 
@@ -95,85 +113,95 @@ In the last section, the `getCompact()` method in the **BugzillaChangeRequestSer
 
 Open the file `BugzillaChangeRequestService.java` in the **org.eclipse.lyo.oslc4j.bugzilla.services** package and find the `smallPreview()` method:
 
-	@GET
-	@Path("{changeRequestId}/smallPreview")
-	@Produces({ MediaType.TEXT_HTML })
-	public void smallPreview(@PathParam("productId")       final String productId,
-							 @PathParam("changeRequestId") final String changeRequestId) throws ServletException, IOException, URISyntaxException
-	{
-		// Method code here
-	}
+```java
+@GET
+@Path("{changeRequestId}/smallPreview")
+@Produces({ MediaType.TEXT_HTML })
+public void smallPreview(@PathParam("productId")       final String productId,
+                         @PathParam("changeRequestId") final String changeRequestId) throws ServletException, IOException, URISyntaxException
+{
+    // Method code here
+}
+```
 
 The `smallPreview()` method first fetches the bug and converts it to a **BugzillaChangeRequest**:
 
-    final Bug bug = BugzillaManager.getBugById(httpServletRequest, changeRequestId);
+```java
+final Bug bug = BugzillaManager.getBugById(httpServletRequest, changeRequestId);
+```
 
 Then, it sets some attributes and dispatches a JSP:
 
-    BugzillaChangeRequest changeRequest = BugzillaChangeRequest.fromBug(bug);
+```java
+BugzillaChangeRequest changeRequest = BugzillaChangeRequest.fromBug(bug);
 
-    changeRequest.setServiceProvider(
-      ServiceProviderCatalogSingleton.getServiceProvider(
-        httpServletRequest, 
-        productId).getAbout());
-	changeRequest.setAbout(getAboutURI(productId + "/changeRequests/" + changeRequest.getIdentifier()));
+changeRequest.setServiceProvider(
+  ServiceProviderCatalogSingleton.getServiceProvider(
+    httpServletRequest, 
+    productId).getAbout());
+changeRequest.setAbout(getAboutURI(productId + "/changeRequests/" + changeRequest.getIdentifier()));
 
-	final String bugzillaUri = BugzillaManager.getBugzillaUri().toString();
-	httpServletRequest.setAttribute("changeRequest", changeRequest);
-	httpServletRequest.setAttribute("bugzillaUri", bugzillaUri);
+final String bugzillaUri = BugzillaManager.getBugzillaUri().toString();
+httpServletRequest.setAttribute("changeRequest", changeRequest);
+httpServletRequest.setAttribute("bugzillaUri", bugzillaUri);
 
-	RequestDispatcher rd = httpServletRequest.getRequestDispatcher("/cm/changerequest_preview_small.jsp");
-	rd.forward(httpServletRequest,httpServletResponse);
+RequestDispatcher rd = httpServletRequest.getRequestDispatcher("/cm/changerequest_preview_small.jsp");
+rd.forward(httpServletRequest,httpServletResponse);
+```
 	
 Now, let's look at that JSP template. Open the file `src/main/webapp/cm/changerequest_preview_small.jsp` in **org.eclipse.lyo.oslc4j.bugzilla** and browse the contents. The code near the top extracts the fields we want from the Change Request:
 
-	<%
-	BugzillaChangeRequest changeRequest = (BugzillaChangeRequest)request.getAttribute("changeRequest");
-	String bugzillaUri = (String) request.getAttribute("bugzillaUri");
+```jsp
+<%
+BugzillaChangeRequest changeRequest = (BugzillaChangeRequest)request.getAttribute("changeRequest");
+String bugzillaUri = (String) request.getAttribute("bugzillaUri");
 
-	Date createdDate = (Date) changeRequest.getCreated(); 
-	SimpleDateFormat formatter = new SimpleDateFormat();
-	String created = formatter.format(createdDate);
-	Date modifiedDate = (Date) changeRequest.getModified();
-	String modified = formatter.format(modifiedDate);
+Date createdDate = (Date) changeRequest.getCreated(); 
+SimpleDateFormat formatter = new SimpleDateFormat();
+String created = formatter.format(createdDate);
+Date modifiedDate = (Date) changeRequest.getModified();
+String modified = formatter.format(modifiedDate);
 
-	Person assigneePerson = (Person) changeRequest.getContributors().get(0);
-	String assignee = "Unknown";
-	if (assigneePerson != null)
-		assignee = assigneePerson.getMbox();
-	%>
+Person assigneePerson = (Person) changeRequest.getContributors().get(0);
+String assignee = "Unknown";
+if (assigneePerson != null)
+    assignee = assigneePerson.getMbox();
+%>
+```
 	
 Then those fields are output in a small table:
 
-	<table class="edit_form">
-		<tr>
-			<th>Status:</th>
-			<td><%= changeRequest.getStatus() %></td>
-			<th>Product:</th>
-			<td><%= changeRequest.getProduct() %></td>
-		</tr>
-	
-		<tr>
-			<th>Assignee:</th>
-			<td><%= assignee %></td>
-			<th>Component:</th>
-			<td><%= changeRequest.getComponent() %></td>
-		</tr>
-	
-		<tr>
-			<th>Priority:</th>
-			<td><%= changeRequest.getPriority() %></td>
-			<th>Version:</th>
-			<td><%= changeRequest.getVersion() %></td>
-		</tr>
-	
-		<tr>
-			<th>Reported:</th>
-			<td><%= created %></td>
-			<th>Modified:</th>
-			<td><%= modified %></td>
-		</tr>
-	</table>
+```jsp
+<table class="edit_form">
+    <tr>
+        <th>Status:</th>
+        <td><%= changeRequest.getStatus() %></td>
+        <th>Product:</th>
+        <td><%= changeRequest.getProduct() %></td>
+    </tr>
+
+    <tr>
+        <th>Assignee:</th>
+        <td><%= assignee %></td>
+        <th>Component:</th>
+        <td><%= changeRequest.getComponent() %></td>
+    </tr>
+
+    <tr>
+        <th>Priority:</th>
+        <td><%= changeRequest.getPriority() %></td>
+        <th>Version:</th>
+        <td><%= changeRequest.getVersion() %></td>
+    </tr>
+
+    <tr>
+        <th>Reported:</th>
+        <td><%= created %></td>
+        <th>Modified:</th>
+        <td><%= modified %></td>
+    </tr>
+</table>
+```
 	
 The method `largePreview()` works in a similar manner and uses the JSP template `changerequest_preview_large.jsp`.
 
@@ -181,11 +209,15 @@ The method `largePreview()` works in a similar manner and uses the JSP template 
 
 With the adapter running, in a web browser navigate to the following URL:
 
-    http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests/{bugId}/smallPreview
+```text
+http://localhost:8080/OSLC4JBugzilla/services/{productId}/changeRequests/{bugId}/smallPreview
+```
     
 For example, with a product ID of **1** and a bug ID of **10**:
 
-    http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/10/smallPreview
+```text
+http://localhost:8080/OSLC4JBugzilla/services/1/changeRequests/10/smallPreview
+```
     
 You should see a small table with details about the bug, similar to this:
 

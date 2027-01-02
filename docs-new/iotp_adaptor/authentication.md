@@ -73,7 +73,7 @@ The iotp-adaptor server needs to be able to provide consumer keys for the CE fri
 
 The iotp-adaptor server uses a JEE servlet filter to intercept all requests to protected resources. This filter is configured in the application's deployment descriptor (web.xml file):
 
-```
+```xml
 	<filter>
 		<display-name>CredentialsFilter</display-name>
 		<filter-name>CredentialsFilter</filter-name>
@@ -92,7 +92,7 @@ If the request is authenticated with a valid OAuth access token, the request ses
 
 IoTPClient.java and BluemixClient.java provide simple convenience APIs that abstract the IoT Platform and Bluemix REST services needed to support iotp-adaptor access needs. It is instances of these classes that are stored in the JEE session and are used by the CE4IoTConnectorManager for all platform access. Watson IoT Platform and Bluemix uses a bearer token for authentication. The Bluemix.login() method logs in the user, establishes the bearer token and uses it for subsequent access. The bearer token is obtained using an apiKey through Cloud Identity Access Management (IAM) to handle login. Cloud IAM requires each application to have an apiKey. See [Managing user API keys](https://cloud.ibm.com/iam/apikeys) for information on how to get an apiKey for your application. This information needs to be provided in the src/main/resources/config.properties file. For example:
 
-```
+```properties
 # Cloud IAM application key
 apiKey=C54AB68YA513
 ```
@@ -109,7 +109,7 @@ Adding a friend relationship allows you to specify other OSLC servers with which
 
 The iotp-connecter server makes use of eclipse/Lyo ConsumersService and OAuthService web apps to provide an implementation of OAuth and to handle prompting for user credentials when needed. These additional REST services are configured in the Application.java file:
 
-```
+```java
         // Start of user code Custom Resource Classes
         // OAuth service and Swagger.io service
         try {
@@ -138,7 +138,7 @@ An OSLC server may need to support connections with CE versions prior to 6.0. To
 
  Establishing the consumer/friend relationship requires access to a jazz.net root services document that provides the following URLs the friend server is expected to support for OAuth authentication as defined in [Jazz Root Services Specification](https://jazz.net/wiki/bin/view/Main/RootServicesSpec) and documented further in [Jazz Foundation Core Security](https://jazz.net/wiki/bin/view/Main/JFSCoreSecurity):
 
-```
+```xml
     <jfs:oauthRealmName>Server Provider’s Realm</jfs:oauthRealmName>
     <jfs:oauthDomain>https://ce4iot.rtp.raleigh.ibm.com:9443/iotp</jfs:oauthDomain>
     <jfs:oauthRequestConsumerKeyUrl rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/oauth/requestKey" />
@@ -218,14 +218,17 @@ Consumer:
     3. URL query parameters
 
 Authorization Header:
-		Authorization: OAuth realm="http://sp.example.com/",
-               oauth_consumer_key="0685bd9184jfhq22",
-               oauth_token="ad180jjd733klru7",
-               oauth_signature_method="HMAC-SHA1",
-               oauth_signature="wOJIO9A2W5mFwDgiDvZbTSMK%2FPY%3D",
-               oauth_timestamp="137131200",
-               oauth_nonce="4572616e48616d6d65724c61686176",
-               oauth_version="1.0"
+
+```text
+Authorization: OAuth realm="http://sp.example.com/",
+       oauth_consumer_key="0685bd9184jfhq22",
+       oauth_token="ad180jjd733klru7",
+       oauth_signature_method="HMAC-SHA1",
+       oauth_signature="wOJIO9A2W5mFwDgiDvZbTSMK%2FPY%3D",
+       oauth_timestamp="137131200",
+       oauth_nonce="4572616e48616d6d65724c61686176",
+       oauth_version="1.0"
+```
 
 ### Authenticating with OAuth
 

@@ -23,7 +23,7 @@ The **iotp-adaptor** is a JEE dynamic web application that utilizes the Eclipse 
 
 The web application is defined in the web.xml deployment descriptor. There are a few application parameters that should be set in the deployment descriptor including the URL scheme, port and application base URL.
 
-```
+```xml
   <context-param>
     <description>Scheme used for URI when registering ServiceProvider.  Can be overridden by System property of the same name.</description>
     <param-name>com.ibm.oslc.adaptor.iotp.servlet.scheme</param-name>
@@ -43,7 +43,7 @@ The web application is defined in the web.xml deployment descriptor. There are a
 
 OSLC4J and therefore iotp-adaptor, use JAX-RS and Apache Wink to implement RESTful web services. These elements in the web.xml deployment descriptor establish the base web application.
 
-```
+```xml
   <servlet>
     <description>JAX-RS Tools Generated - Do not modify</description>
     <servlet-name>JAX-RS Servlet</servlet-name>
@@ -58,7 +58,7 @@ OSLC4J and therefore iotp-adaptor, use JAX-RS and Apache Wink to implement RESTf
 
 All of the generated web services are mapped to the JAX-RS servlet using the /services/* URL pattern:
 
-```
+```xml
   <servlet-mapping>
     <servlet-name>JAX-RS Servlet</servlet-name>
     <url-pattern>/services/*</url-pattern>
@@ -67,7 +67,7 @@ All of the generated web services are mapped to the JAX-RS servlet using the /se
 
 In order to integrate with the CE jazz-apps, it iotp-adaptor needs to include a rootservices document. This is added to the web.xml file using the RootServicesService servlet.
 
-```
+```xml
   <servlet>
     <servlet-name>RootServicesService</servlet-name>
     <servlet-class>com.ibm.oslc.adaptor.iotp.impl.RootServicesService</servlet-class>
@@ -80,7 +80,7 @@ In order to integrate with the CE jazz-apps, it iotp-adaptor needs to include a 
 
 In order to support authentication, all service requests are directed through the CredentialsFilter. This servlet filter handles all the authorization challenges by delegating to the Watson IoT Platform. I also handles an OAuth1.0a authentication requests that come from the OSLC4J oauth-webapp.
 
-```
+```xml
   <filter>
     <display-name>CredentialsFilter</display-name>
     <filter-name>CredentialsFilter</filter-name>
@@ -101,7 +101,7 @@ There are some additional application features that are added to the com.ibm.osl
 * The iotp-adaptor TRS provider service
 * Swagger.io services
 
-```
+```java
         // Start of user code Custom Resource Classes
         // OAuth service and Swagger.io service
         try {

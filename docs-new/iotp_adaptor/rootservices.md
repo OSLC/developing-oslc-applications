@@ -12,7 +12,7 @@ iotp-adaptor, and other servers that want to integrate with the jazz.net apps ne
 
 Here's a sample of the iotp-adaptor rootservices document, and a sample of the minimum information a server needs to provide for the jazz.net apps to be able to integrate with them:
 
-```
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <rdf:Description rdf:about="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/rootservices"
     xmlns:iotp="http://jazz.net/ns/iot#"
@@ -62,7 +62,7 @@ The rootservices document is an unprotected resource, a resource that does not r
 
 The [OAuth1.0a](https://oauth.net/core/1.0a/) sequence requires a set of URLs that the server provides and clients use to authenticate communication. The names of the properties in the rootservices resource correspond closely to their names in the OAuth1.0a protocol.
 
-```
+```xml
     <jfs:oauthRealmName>IoTPlatform</jfs:oauthRealmName>
     <jfs:oauthDomain>https://ce4iot.rtp.raleigh.ibm.com:9443/iotp</jfs:oauthDomain>
     <jfs:oauthRequestConsumerKeyUrl rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/oauth/requestKey" />
@@ -78,7 +78,7 @@ Once the consumer app has successfully added, authenticated and accepted the pro
 
 The rootservices document defines a number of service providers for this purpose, each of which provides the URL to the ServiceProviderCatalog for a given set of domain services.
 
-```
+```xml
     <oslc_am:amServiceProviders rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/catalog/singleton" />
     <oslc_rm:rmServiceProviders rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/catalog/singleton" />
     <oslc_cm:cmServiceProviders rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/catalog/singleton" />
@@ -101,7 +101,7 @@ The rootservices document also provides discovery information for the Tracked Re
 
 The iotp-adaptor provides a simple TRS 2.0 provider for AM and CM resources:
 
-```
+```xml
     <trs:TrackedResourceSetProvider>
         <trs:trackedResourceSet rdf:resource="https://ce4iot.rtp.raleigh.ibm.com:9443/iotp/services/trs" />
         <dc:title>TRS 2.0 for IoT Platform Resources</dc:title>
@@ -116,7 +116,7 @@ The iotp-adaptor provides a simple TRS 2.0 provider for AM and CM resources:
 
 The iotp-adaptor rootservices resource is provided the RootServicesService servlet which sets some request attributes and the dispatches to `/rootservices_rdfxml.jsp`. The URL to the RootServicesServices servlet is specified in the web.xml file. By convention the URL is the base URL of the server followed by `/rootservices`.
 
-```
+```xml
 	<servlet>
 		<servlet-name>RootServicesService</servlet-name>
 		<servlet-class>com.ibm.oslc.adaptor.iotp.impl.RootServicesService</servlet-class>
@@ -129,7 +129,7 @@ The iotp-adaptor rootservices resource is provided the RootServicesService servl
 
 The `/rootservices_rdfxml.jsp` file is a simple JSP page that uses the request attributes set by the servlet and then simply outputs the RDF/XML directly.
 
-```
+```jsp
 <%@ page contentType="application/rdf+xml" language="java" pageEncoding="UTF-8" %>
 <%
 String baseUri = (String) request.getAttribute("baseUri");
@@ -164,7 +164,8 @@ String about = (String) request.getAttribute("about");
 			<trs:trackedResourceSet rdf:resource="<%= baseUri + "/services/trs" %>" />
 		</trs:TrackedResourceSetProvider>		
 	</iotp:trackedResourceSetProvider>
-</rdf:Description>```
+</rdf:Description>
+```
 
 
 

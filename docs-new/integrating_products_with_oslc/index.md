@@ -64,7 +64,7 @@ You can follow along with the OSLC Tutorial by using the following software:
   at [http://localhost:8181/ninacrm](http://localhost:8181/ninacrm)
 - Download a REST client extension like
   [RESTClient](https://addons.mozilla.org/en-us/firefox/addon/restclient/) or
-  an application (Postman, HTTPie, hurl etc).
+  an application (Yaak, HTTPie, hurl etc).
 
 For more information, see our section about [downloading, building, and starting the NinaCRM and OSLC4J Bugzilla applications](running_the_examples).
 
